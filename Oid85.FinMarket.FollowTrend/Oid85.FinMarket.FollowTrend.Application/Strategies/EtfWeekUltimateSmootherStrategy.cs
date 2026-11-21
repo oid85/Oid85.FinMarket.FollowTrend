@@ -21,7 +21,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Strategies
             Period = 10;
         }
 
-        public override void SetSignalTickers() => SignalTickers = [.. GetSignalTickers(CurrentDate.AddDays(-7)), MON];
+        public override void SetSignalTickers() => LongSignalTickers = [.. GetLongSignalTickers(CurrentDate.AddDays(-7)), MON];
 
         public override void Execute()
         {
@@ -43,7 +43,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Strategies
             }
         }
 
-        public List<string> GetSignalTickers(DateOnly date)
+        public List<string> GetLongSignalTickers(DateOnly date)
         {            
             if (WeekUltimateSmootherData is null) return [];
 
@@ -54,7 +54,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Strategies
                 .Where(x => x.Key != MON)
                 .ToDictionary(
                     k => k.Key,
-                    v => GetSignal([.. v.Value.Where(x => x.Date >= from && x.Date <= to)]))
+                    v => GetLongSignal([.. v.Value.Where(x => x.Date >= from && x.Date <= to)]))
                 .Where(x => x.Value == true)
                 .Select(x => x.Key)
                 .ToList();
@@ -62,7 +62,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Strategies
             return tickers ?? [];
         }
 
-        public static bool GetSignal(List<DateValue<double>> values) =>
+        public static bool GetLongSignal(List<DateValue<double>> values) =>
             values.Count >= 5 &&
             values[^2].Value < values[^1].Value &&
             values[^3].Value < values[^2].Value;

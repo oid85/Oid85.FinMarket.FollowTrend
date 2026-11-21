@@ -107,7 +107,12 @@ namespace Oid85.FinMarket.FollowTrend.Application.Models
         /// <summary>
         /// Тикеры, у которых есть сигнал на покупку
         /// </summary>
-        public List<string> SignalTickers { get; set; } = [];
+        public List<string> LongSignalTickers { get; set; } = [];
+
+        /// <summary>
+        /// Тикеры, у которых есть сигнал на продажу
+        /// </summary>
+        public List<string> ShortSignalTickers { get; set; } = [];
 
         /// <summary>
         /// ТИкеры портфеля
@@ -149,8 +154,8 @@ namespace Oid85.FinMarket.FollowTrend.Application.Models
         public void SetWeights()
         {
             Tickers.ForEach(ticker => PositionData[ticker].Weight = 0.0);
-            SignalTickers.ForEach(ticker => PositionData[ticker].Weight = 1.0);
-            PositionData[MON].Weight = Tickers.Count - SignalTickers.Count(x => x != MON);
+            LongSignalTickers.ForEach(ticker => PositionData[ticker].Weight = 1.0);
+            PositionData[MON].Weight = Tickers.Count - LongSignalTickers.Count(x => x != MON);
 
             foreach (var (ticker, positionData) in PositionData)
             {

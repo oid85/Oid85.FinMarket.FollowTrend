@@ -14,14 +14,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IDataService, DataService>();
         services.AddScoped<IMonitorService, MonitorService>();
         services.AddScoped<IBacktestService, BacktestService>();
-
-        services.AddKeyedTransient<Strategy, ShareUltimateSmootherStrategy>(nameof(ShareUltimateSmootherStrategy));        
-        services.AddKeyedTransient<Strategy, ShareWeekUltimateSmootherStrategy>(nameof(ShareWeekUltimateSmootherStrategy));
-        
-        services.AddKeyedTransient<Strategy, EtfUltimateSmootherStrategy>(nameof(EtfUltimateSmootherStrategy));        
-        services.AddKeyedTransient<Strategy, EtfWeekUltimateSmootherStrategy>(nameof(EtfWeekUltimateSmootherStrategy));      
-
-        services.AddKeyedTransient<Strategy, FutureUltimateSmootherStrategy>(nameof(FutureUltimateSmootherStrategy));        
-        services.AddKeyedTransient<Strategy, FutureWeekUltimateSmootherStrategy>(nameof(FutureWeekUltimateSmootherStrategy));        
+     
+        services.AddKeyedTransient<Strategy, ShareWeekUltimateSmootherStrategy>(nameof(ShareWeekUltimateSmootherStrategy));     
+        services.AddKeyedTransient<Strategy, EtfWeekUltimateSmootherStrategy>(nameof(EtfWeekUltimateSmootherStrategy));            
+        services.AddKeyedTransient<Strategy, LifeFutureWeekUltimateSmootherStrategy>(nameof(LifeFutureWeekUltimateSmootherStrategy));        
     }
 }

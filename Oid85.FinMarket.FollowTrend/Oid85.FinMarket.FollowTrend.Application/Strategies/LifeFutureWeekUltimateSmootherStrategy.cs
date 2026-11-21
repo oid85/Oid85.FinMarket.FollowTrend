@@ -5,35 +5,35 @@ using static Oid85.FinMarket.FollowTrend.Common.KnownConstants.KnownTickers;
 
 namespace Oid85.FinMarket.FollowTrend.Application.Strategies
 {
-    public class FutureUltimateSmootherStrategy : Strategy
+    public class LifeFutureWeekUltimateSmootherStrategy : Strategy
     {
         public override List<string> GetDescription()
         {
             return [
-                "FutureUltimateSmoother",
-                $"Период: {Period} дней",
+                "LifeFutureWeekUltimateSmoother",
+                $"Период: {Period} недель",
                 $"Плечо: {Leverage}"
             ];
         }
 
         public override void InitParameters()
         {
-            Timeframe = KnownTimeframes.Day;
-            Period = 30;
+            Timeframe = KnownTimeframes.Week;
+            Period = 10;
             Leverage = 3.0;
         }
 
-        public override void SetSignalTickers() => SignalTickers = [.. GetSignalTickers(CurrentDate.AddDays(-1)), MON];
+        public override void SetSignalTickers() => LongSignalTickers = [.. GetLongSignalTickers(CurrentDate.AddDays(-7)), MON];
 
         public override void Execute()
         {
-            foreach (var date in Dates)
+            foreach (var week in Weeks)
             {
-                CurrentDate = date;
-                TradingProcessor.CurrentDate = date;
+                CurrentDate = week.StartDate;
+                TradingProcessor.CurrentDate = week.StartDate;
 
-                UpdatePrices();
-                UpdateCandles();
+                UpdateWeekPrices();
+                UpdateWeekCandles();
 
                 ClearMessages();
                 SetSignalTickers();             
@@ -45,18 +45,18 @@ namespace Oid85.FinMarket.FollowTrend.Application.Strategies
             }
         }
 
-        public List<string> GetSignalTickers(DateOnly date)
-        {
-            if (UltimateSmootherData is null) return [];
+        public List<string> GetLongSignalTickers(DateOnly date)
+        {            
+            if (WeekUltimateSmootherData is null) return [];
 
-            DateOnly from = date.AddDays(-10);
+            DateOnly from = date.AddMonths(-2);
             DateOnly to = date;
 
-            var tickers = UltimateSmootherData
+            var tickers = WeekUltimateSmootherData
                 .Where(x => x.Key != MON)
                 .ToDictionary(
                     k => k.Key,
-                    v => GetSignal([.. v.Value.Where(x => x.Date >= from && x.Date <= to)]))
+                    v => GetLongSignal([.. v.Value.Where(x => x.Date >= from && x.Date <= to)]))
                 .Where(x => x.Value == true)
                 .Select(x => x.Key)
                 .ToList();
@@ -64,10 +64,9 @@ namespace Oid85.FinMarket.FollowTrend.Application.Strategies
             return tickers ?? [];
         }
 
-        public static bool GetSignal(List<DateValue<double>> values) => 
+        public static bool GetLongSignal(List<DateValue<double>> values) => 
             values.Count >= 5 &&
-            values[^4].Value < values[^3].Value &&
-            values[^3].Value < values[^2].Value &&
-            values[^2].Value < values[^1].Value;
+            values[^2].Value < values[^1].Value &&
+            values[^3].Value < values[^2].Value;
     }
 }
