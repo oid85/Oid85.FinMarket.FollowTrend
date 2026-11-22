@@ -36,13 +36,13 @@ namespace Oid85.FinMarket.FollowTrend.Application.Models
         /// <summary>
         /// Синхронизировать позиции в портфеле по заданным весам активов
         /// </summary>        
-        public void SyncPositions(Dictionary<string, double> weightData, bool openPositionMon = true)
+        public void SyncPositions(Dictionary<string, PositionData> positionData, bool openPositionMon = true)
         {
             // Закрываем все позиции
             ClosePositions();
 
             // Открываем позиции по заданным весам активов
-            OpenPositionsByWeight(weightData);
+            OpenPositionsByWeight(positionData);
 
             // Закупаем на остатки фонд ликвидности
             if (openPositionMon)
@@ -52,8 +52,10 @@ namespace Oid85.FinMarket.FollowTrend.Application.Models
         /// <summary>
         /// Открыть позиции по весам
         /// </summary>
-        public void OpenPositionsByWeight(Dictionary<string, double> weightData)
+        public void OpenPositionsByWeight(Dictionary<string, PositionData> positionData)
         {
+            var weightData = positionData.ToDictionary(k => k.Key, v => v.Value.Weight);
+
             double weightSum = weightData.Sum(x => x.Value);
 
             foreach (var (ticker, _) in weightData.Where(x => x.Key != MON).Where(x => x.Value > 0.0).ToDictionary())

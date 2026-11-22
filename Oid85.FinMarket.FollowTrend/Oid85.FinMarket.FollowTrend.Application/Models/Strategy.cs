@@ -153,9 +153,25 @@ namespace Oid85.FinMarket.FollowTrend.Application.Models
 
         public void SetWeights()
         {
-            Tickers.ForEach(ticker => PositionData[ticker].Weight = 0.0);
-            LongSignalTickers.ForEach(ticker => PositionData[ticker].Weight = 1.0);
-            PositionData[MON].Weight = Tickers.Count - LongSignalTickers.Count(x => x != MON);
+            Tickers.ForEach(ticker => 
+            { 
+                PositionData[ticker].Weight = 0.0;
+                PositionData[ticker].Type = string.Empty;
+            });
+            
+            LongSignalTickers.ForEach(ticker =>
+            { 
+                PositionData[ticker].Weight = 1.0;
+                PositionData[ticker].Type = KnownPositionTypes.Long;
+            });
+
+            ShortSignalTickers.ForEach(ticker =>
+            {
+                PositionData[ticker].Weight = 1.0;
+                PositionData[ticker].Type = KnownPositionTypes.Short;
+            });
+
+            PositionData[MON].Weight = Tickers.Count - (LongSignalTickers.Count(x => x != MON) + ShortSignalTickers.Count(x => x != MON));
 
             foreach (var (ticker, positionData) in PositionData)
             {
@@ -209,7 +225,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Models
         /// <summary>
         /// Синхронизация позиций
         /// </summary>
-        public void SyncPositions() => TradingProcessor.SyncPositions(PositionData.ToDictionary(k => k.Key, v => v.Value.Weight), true);
+        public void SyncPositions() => TradingProcessor.SyncPositions(new Dictionary<string, PositionData>(PositionData), true);
 
         /// <summary>
         /// Обновление кривой капитала

@@ -2,9 +2,10 @@
 
 namespace Oid85.FinMarket.FollowTrend.Core.Models
 {
-    [DebuggerDisplay("EntryPrice: {EntryPrice}, Price: {Price}, Profit: {Profit}, Size: {Size}, Cost: {Cost}")]
+    [DebuggerDisplay("Type: {Type}, EntryPrice: {EntryPrice}, Price: {Price}, Profit: {Profit}, Size: {Size}, Cost: {Cost}")]
     public class Balance
     {
+        public string Type { get; set; } = string.Empty;
         public double? EntryPrice { get; set; } = null;
         public double Profit { get; set; } = 0.0;
         public double Price { get; set; } = 0.0;
