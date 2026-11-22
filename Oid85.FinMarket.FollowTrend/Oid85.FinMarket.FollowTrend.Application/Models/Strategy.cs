@@ -230,7 +230,17 @@ namespace Oid85.FinMarket.FollowTrend.Application.Models
         /// <summary>
         /// Синхронизация позиций
         /// </summary>
-        public void SyncPositions() => TradingProcessor.SyncPositions(new Dictionary<string, PositionData>(PositionData), true);
+        public void SyncPositions() => TradingProcessor.SyncPositions(
+            PositionData.ToDictionary(
+                k => k.Key,
+                v =>
+                new PositionData
+                {
+                    Ticker = v.Value.Ticker,
+                    Weight = v.Value.Weight,
+                    PositionType = v.Value.PositionType
+                }), 
+            true);
 
         /// <summary>
         /// Обновление кривой капитала

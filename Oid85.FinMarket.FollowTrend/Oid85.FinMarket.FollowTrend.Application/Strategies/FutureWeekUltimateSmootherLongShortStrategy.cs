@@ -10,7 +10,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Strategies
         public override List<string> GetDescription()
         {
             return [
-                "FutureWeekUltimateSmootherLongShortStrategy",
+                "FutureWeekUltimateSmootherLongShort",
                 $"Период: {Period} недель",
                 $"Плечо: {Leverage}"
             ];
@@ -89,12 +89,10 @@ namespace Oid85.FinMarket.FollowTrend.Application.Strategies
 
         public static bool GetLongSignal(List<DateValue<double>> values) => 
             values.Count >= 5 &&
-            values[^2].Value < values[^1].Value &&
-            values[^3].Value < values[^2].Value;
+            values[^2].Value < values[^1].Value;
 
         public static bool GetShortSignal(List<DateValue<double>> values) =>
             values.Count >= 5 &&
-            values[^2].Value > values[^1].Value &&
-            values[^3].Value > values[^2].Value;
+            values[^2].Value > values[^1].Value;
     }
 }

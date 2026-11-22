@@ -5,12 +5,12 @@ using static Oid85.FinMarket.FollowTrend.Common.KnownConstants.KnownTickers;
 
 namespace Oid85.FinMarket.FollowTrend.Application.Strategies
 {
-    public class LifeFutureWeekUltimateSmootherStrategy : Strategy
+    public class FutureWeekUltimateSmootherStrategy : Strategy
     {
         public override List<string> GetDescription()
         {
             return [
-                "LifeFutureWeekUltimateSmoother",
+                "FutureWeekUltimateSmoother",
                 $"Период: {Period} недель",
                 $"Плечо: {Leverage}"
             ];
@@ -66,7 +66,6 @@ namespace Oid85.FinMarket.FollowTrend.Application.Strategies
 
         public static bool GetLongSignal(List<DateValue<double>> values) => 
             values.Count >= 5 &&
-            values[^2].Value < values[^1].Value &&
-            values[^3].Value < values[^2].Value;
+            values[^2].Value < values[^1].Value;
     }
 }

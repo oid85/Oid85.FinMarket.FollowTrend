@@ -33,7 +33,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
 
             strategy.StartMoneySum = portfolioSettings.MoneySum;
 
-            var from = new DateOnly(2021, 2, 1);
+            var from = new DateOnly(2023, 1, 1);
             var to = DateOnly.FromDateTime(DateTime.Today);
 
             strategy.From = from;

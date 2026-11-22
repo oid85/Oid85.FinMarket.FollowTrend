@@ -18,6 +18,6 @@ public static class ServiceCollectionExtensions
         services.AddKeyedTransient<Strategy, ShareWeekUltimateSmootherStrategy>(nameof(ShareWeekUltimateSmootherStrategy));     
         services.AddKeyedTransient<Strategy, EtfWeekUltimateSmootherStrategy>(nameof(EtfWeekUltimateSmootherStrategy));
         services.AddKeyedTransient<Strategy, FutureWeekUltimateSmootherLongShortStrategy>(nameof(FutureWeekUltimateSmootherLongShortStrategy));
-        services.AddKeyedTransient<Strategy, LifeFutureWeekUltimateSmootherStrategy>(nameof(LifeFutureWeekUltimateSmootherStrategy));        
+        services.AddKeyedTransient<Strategy, FutureWeekUltimateSmootherStrategy>(nameof(FutureWeekUltimateSmootherStrategy));        
     }
 }

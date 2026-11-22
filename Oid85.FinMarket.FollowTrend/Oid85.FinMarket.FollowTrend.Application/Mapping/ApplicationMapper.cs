@@ -23,8 +23,6 @@ public static class ApplicationMapper
             PriceWithEntryPriceSeries = strategy.GetPriceWithEntryPriceSeries(),
             CurrentPositions = strategy.GetCurrentPositions(),
             Yield = strategy.AnnualYieldReturn,
-            Yield2021 = DiagramSeriesHelper.GetYearPercentageYield(strategy.EquitySeries, 2021),
-            Yield2022 = DiagramSeriesHelper.GetYearPercentageYield(strategy.EquitySeries, 2022),
             Yield2023 = DiagramSeriesHelper.GetYearPercentageYield(strategy.EquitySeries, 2023),
             Yield2024 = DiagramSeriesHelper.GetYearPercentageYield(strategy.EquitySeries, 2024),
             Yield2025 = DiagramSeriesHelper.GetYearPercentageYield(strategy.EquitySeries, 2025),
@@ -55,6 +53,7 @@ public static class ApplicationMapper
                         {
                             > 0.0 => KnownColors.Green,
                             < 0.0 => KnownColors.Red,
+                            0.0 => KnownColors.White,
                             _ => KnownColors.White
                         }
                     })]

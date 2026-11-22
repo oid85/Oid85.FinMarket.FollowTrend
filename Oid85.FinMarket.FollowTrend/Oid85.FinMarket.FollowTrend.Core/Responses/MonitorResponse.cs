@@ -15,8 +15,6 @@ namespace Oid85.FinMarket.FollowTrend.Core.Responses
         public List<CurrentPosition> CurrentPositions { get; set; } = [];
         public List<FollowTrendMessage> Messages { get; set; } = [];
         public double Yield { get; set; }
-        public double Yield2021 { get; set; }
-        public double Yield2022 { get; set; }
         public double Yield2023 { get; set; }
         public double Yield2024 { get; set; }
         public double Yield2025 { get; set; }
