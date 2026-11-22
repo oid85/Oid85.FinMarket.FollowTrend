@@ -156,19 +156,19 @@ namespace Oid85.FinMarket.FollowTrend.Application.Models
             Tickers.ForEach(ticker => 
             { 
                 PositionData[ticker].Weight = 0.0;
-                PositionData[ticker].Type = string.Empty;
+                PositionData[ticker].PositionType = string.Empty;
             });
             
             LongSignalTickers.ForEach(ticker =>
             { 
                 PositionData[ticker].Weight = 1.0;
-                PositionData[ticker].Type = KnownPositionTypes.Long;
+                PositionData[ticker].PositionType = KnownPositionTypes.Long;
             });
 
             ShortSignalTickers.ForEach(ticker =>
             {
                 PositionData[ticker].Weight = 1.0;
-                PositionData[ticker].Type = KnownPositionTypes.Short;
+                PositionData[ticker].PositionType = KnownPositionTypes.Short;
             });
 
             PositionData[MON].Weight = Tickers.Count - (LongSignalTickers.Count(x => x != MON) + ShortSignalTickers.Count(x => x != MON));
@@ -183,7 +183,12 @@ namespace Oid85.FinMarket.FollowTrend.Application.Models
                     { 
                         Date = CurrentDate,
                         Ticker = ticker, 
-                        Weight = positionData.Weight
+                        Weight = positionData.PositionType switch
+                        {
+                            KnownPositionTypes.Long => positionData.Weight,
+                            KnownPositionTypes.Short => -1 * positionData.Weight,
+                            _ => 0
+                        }
                     });
             }
         }

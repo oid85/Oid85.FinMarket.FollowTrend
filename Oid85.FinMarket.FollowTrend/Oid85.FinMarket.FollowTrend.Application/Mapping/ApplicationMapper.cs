@@ -51,9 +51,12 @@ public static class ApplicationMapper
                     {
                         Date = xx.Date.ToLongDateString(),
                         Weight = Convert.ToInt32(xx.Weight),
-                        ColorFill = xx.Weight > 0.0 
-                            ? KnownColors.Green 
-                            : KnownColors.White
+                        ColorFill = xx.Weight switch
+                        {
+                            > 0.0 => KnownColors.Green,
+                            < 0.0 => KnownColors.Red,
+                            _ => KnownColors.White
+                        }
                     })]
             })];
 

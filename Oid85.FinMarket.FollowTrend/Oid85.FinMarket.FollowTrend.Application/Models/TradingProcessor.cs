@@ -1,5 +1,6 @@
 ﻿using System.Drawing;
 using System.Timers;
+using Oid85.FinMarket.FollowTrend.Common.KnownConstants;
 using Oid85.FinMarket.FollowTrend.Core.Models;
 using static Oid85.FinMarket.FollowTrend.Common.KnownConstants.KnownTickers;
 
@@ -54,21 +55,21 @@ namespace Oid85.FinMarket.FollowTrend.Application.Models
         /// </summary>
         public void OpenPositionsByWeight(Dictionary<string, PositionData> positionData)
         {
-            var weightData = positionData.ToDictionary(k => k.Key, v => v.Value.Weight);
+            double weightSum = positionData.Sum(x => x.Value.Weight);
 
-            double weightSum = weightData.Sum(x => x.Value);
-
-            foreach (var (ticker, _) in weightData.Where(x => x.Key != MON).Where(x => x.Value > 0.0).ToDictionary())
+            foreach (var (ticker, _) in positionData.Where(x => x.Key != MON).Where(x => x.Value.Weight > 0.0).ToDictionary())
             {
-                double share = weightData[ticker] / weightSum;
-                OpenPositionByShare(ticker, share);
+                double share = positionData[ticker].Weight / weightSum;
+                string positionType = positionData[ticker].PositionType;
+
+                OpenPositionByShare(ticker, share, positionType);
             }            
         }
 
         /// <summary>
         /// Открыть позицию по тикеру на долю портфеля
         /// </summary>
-        public void OpenPositionByShare(string ticker, double share)
+        public void OpenPositionByShare(string ticker, double share, string positionType)
         {
             // Расчет позиции
             double cost = TotalSum * share;
@@ -76,6 +77,9 @@ namespace Oid85.FinMarket.FollowTrend.Application.Models
             int lot = InstrumentData[ticker].Lot ?? 1;
             double size = Math.Truncate(cost / price / lot) * lot;
             double realCost = size * price;
+
+            // Запоминаем тип позиции
+            BalanceData[ticker].PositionType = positionType;
 
             // Запоминаем цену входа в позицию
             BalanceData[ticker].EntryPrice = price;
@@ -95,17 +99,18 @@ namespace Oid85.FinMarket.FollowTrend.Application.Models
             foreach (var (ticker, _) in BalanceData.Where(x => x.Key != RUB).ToDictionary())
             {
                 // Расчет профита позиции
-                BalanceData[ticker].Profit = BalanceData[ticker].EntryPrice.HasValue 
-                    ? (BalanceData[ticker].Price - BalanceData[ticker].EntryPrice!.Value) * BalanceData[ticker].Size
-                    : 0.0;
-
-                if (ticker != MON)
+                BalanceData[ticker].Profit = BalanceData[ticker].PositionType switch
+                {
+                    KnownPositionTypes.Long => BalanceData[ticker].EntryPrice.HasValue ? (BalanceData[ticker].Price - BalanceData[ticker].EntryPrice!.Value) * BalanceData[ticker].Size : 0.0,
+                    KnownPositionTypes.Short => BalanceData[ticker].EntryPrice.HasValue ? (BalanceData[ticker].EntryPrice!.Value - BalanceData[ticker].Price) * BalanceData[ticker].Size : 0.0,
+                    _ => 0.0
+                };
+                    
+                if (ticker != MON) 
                     BalanceData[ticker].Profit *= Leverage;
 
                 // Расчет стоимости входа в позицию
-                double entryCost = BalanceData[ticker].EntryPrice.HasValue
-                    ? BalanceData[ticker].EntryPrice!.Value * BalanceData[ticker].Size 
-                    : 0.0;
+                double entryCost = BalanceData[ticker].EntryPrice.HasValue ? BalanceData[ticker].EntryPrice!.Value * BalanceData[ticker].Size : 0.0;
 
                 // Расчет результирующей стоимости
                 double cost = entryCost + BalanceData[ticker].Profit;
