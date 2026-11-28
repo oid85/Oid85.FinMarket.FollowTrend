@@ -114,7 +114,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
                 processor.SyncPositions(positionData);
 
                 totalSumValues.Add(new () { Date = date, Value = processor.TotalSum });
-                moneyValues.Add(new() { Date = date, Value = processor.Money });
+                moneyValues.Add(new () { Date = date, Value = processor.Money });
             }
 
             var response = new MonitorResponse
