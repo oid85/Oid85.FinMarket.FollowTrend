@@ -1,8 +1,10 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using Oid85.FinMarket.FollowTrend.Application.Factories;
+using Oid85.FinMarket.FollowTrend.Application.Interfaces.Factories;
 using Oid85.FinMarket.FollowTrend.Application.Interfaces.Services;
-using Oid85.FinMarket.FollowTrend.Application.Models;
 using Oid85.FinMarket.FollowTrend.Application.Services;
 using Oid85.FinMarket.FollowTrend.Application.Strategies;
+using Oid85.FinMarket.FollowTrend.Core.Models;
 
 namespace Oid85.FinMarket.FollowTrend.Application.Extensions;
 
@@ -14,10 +16,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IDataService, DataService>();
         services.AddScoped<IMonitorService, MonitorService>();
         services.AddScoped<IBacktestService, BacktestService>();
-     
-        services.AddKeyedTransient<Strategy, ShareWeekUltimateSmootherStrategy>(nameof(ShareWeekUltimateSmootherStrategy));     
-        services.AddKeyedTransient<Strategy, EtfWeekUltimateSmootherStrategy>(nameof(EtfWeekUltimateSmootherStrategy));
-        services.AddKeyedTransient<Strategy, FutureWeekUltimateSmootherLongShortStrategy>(nameof(FutureWeekUltimateSmootherLongShortStrategy));
-        services.AddKeyedTransient<Strategy, FutureWeekUltimateSmootherStrategy>(nameof(FutureWeekUltimateSmootherStrategy));        
+
+        services.AddScoped<IIndicatorFactory, IndicatorFactory>();
+
+        services.AddKeyedTransient<Strategy, FutureWeekUltimateSmoother>(nameof(FutureWeekUltimateSmoother));
     }
 }

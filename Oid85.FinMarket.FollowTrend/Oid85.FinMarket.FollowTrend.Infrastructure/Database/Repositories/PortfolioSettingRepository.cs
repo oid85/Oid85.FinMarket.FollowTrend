@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using Google.Protobuf.WellKnownTypes;
 using Microsoft.EntityFrameworkCore;
 using Oid85.FinMarket.FollowTrend.Application.Interfaces.Repositories;
 using Oid85.FinMarket.FollowTrend.Core.Models;
@@ -22,6 +23,18 @@ namespace Oid85.FinMarket.FollowTrend.Infrastructure.Database.Repositories
             return Map(entity);
         }
 
+        public async Task EditMoneySumAsync(string name, double moneySum)
+        {
+            await using var context = await contextFactory.CreateDbContextAsync();
+
+            await context.PortfolioSettingEntities
+                .Where(x => x.Name == name)
+                .ExecuteUpdateAsync(x => x
+                        .SetProperty(entity => entity.MoneySum, moneySum));
+
+            await context.SaveChangesAsync();
+        }
+
         private static PortfolioSetting Map(PortfolioSettingEntity entity) => 
             new()
             {
@@ -30,5 +43,6 @@ namespace Oid85.FinMarket.FollowTrend.Infrastructure.Database.Repositories
                 Tickers = JsonSerializer.Deserialize<List<string>>(entity.Tickers)!,
                 MoneySum = entity.MoneySum
             };
+
     }
 }

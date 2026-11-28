@@ -1,28 +1,27 @@
-﻿using System.Drawing;
-using System.Timers;
-using Oid85.FinMarket.FollowTrend.Common.KnownConstants;
-using Oid85.FinMarket.FollowTrend.Core.Models;
+﻿using Oid85.FinMarket.FollowTrend.Common.KnownConstants;
 using static Oid85.FinMarket.FollowTrend.Common.KnownConstants.KnownTickers;
 
-namespace Oid85.FinMarket.FollowTrend.Application.Models
+namespace Oid85.FinMarket.FollowTrend.Core.Models
 {
-    public class TradingProcessor
+    public class PositionProcessor
     {
         public double Leverage { get; set; } = 1.0;
-
-        public DateOnly CurrentDate { get; set; } = DateOnly.MinValue;
         
         public double StartMoneySum { get; set; } = 0.0;
-        
-        public Dictionary<string, List<Candle>> CandleData { get; set; } = [];
-        
-        public Dictionary<string, Instrument> InstrumentData { get; set; } = [];
+
+        public DateOnly CurrentDate { get; set; } = DateOnly.MinValue;
 
         public Dictionary<string, Balance> BalanceData { get; set; } = [];
 
+        public Dictionary<string, List<Candle>> CandleData { get; set; } = [];
+
+        public Dictionary<string, Instrument> InstrumentData { get; set; } = [];
+
         public List<string> Tickers { get; set; } = [];
-                       
+
         public double TotalSum => BalanceData.Sum(x => x.Value.Cost);
+
+        public double Money => BalanceData.Where(x => x.Key is RUB or MON).Sum(x => x.Value.Cost);
 
         /// <summary>
         /// Сбросить настройки процессора
@@ -39,6 +38,10 @@ namespace Oid85.FinMarket.FollowTrend.Application.Models
         /// </summary>        
         public void SyncPositions(Dictionary<string, PositionData> positionData, bool openPositionMon = true)
         {
+            // Обновляем цены инструментов
+            foreach (var (ticker, _) in positionData)
+                BalanceData[ticker].Price = positionData[ticker].Price;
+
             // Закрываем все позиции
             ClosePositions();
 
@@ -61,20 +64,20 @@ namespace Oid85.FinMarket.FollowTrend.Application.Models
             {
                 double share = positionData[ticker].Weight / weightSum;
                 string positionType = positionData[ticker].PositionType;
+                int lot = positionData[ticker].Lot;
 
-                OpenPositionByShare(ticker, share, positionType);
+                OpenPositionByShare(ticker, share, positionType, lot);
             }            
         }
 
         /// <summary>
         /// Открыть позицию по тикеру на долю портфеля
         /// </summary>
-        public void OpenPositionByShare(string ticker, double share, string positionType)
+        public void OpenPositionByShare(string ticker, double share, string positionType, int lot)
         {
             // Расчет позиции
             double cost = TotalSum * share;
-            double price = BalanceData[ticker].Price;
-            int lot = InstrumentData[ticker].Lot ?? 1;
+            double price = BalanceData[ticker].Price;            
             double size = Math.Truncate(cost / price / lot) * lot;
             double realCost = size * price;
 
@@ -138,31 +141,13 @@ namespace Oid85.FinMarket.FollowTrend.Application.Models
             double realCost = size * price;
 
             // Запоминаем цену входа в позицию
-            BalanceData[MON].EntryPrice = BalanceData[MON].Price;
+            BalanceData[MON].EntryPrice = price;
 
             // Увеличиваем позицию актива
             BalanceData[MON].Size += size;
 
             // Списываем деньги
             BalanceData[RUB].Size -= realCost;
-        }
-
-        /// <summary>
-        /// Обновить цены активов
-        /// </summary>
-        public void UpdatePrices()
-        {
-            foreach (var (ticker, _) in BalanceData.Where(x => x.Key != RUB).ToDictionary())
-                BalanceData[ticker].Price = CandleData[ticker].FindLast(x => x.Date <= CurrentDate.AddDays(-1))?.Close ?? 0.0;
-        }
-
-        /// <summary>
-        /// Обновить цены активов (недельный период)
-        /// </summary>
-        public void UpdateWeekPrices()
-        {
-            foreach (var (ticker, _) in BalanceData.Where(x => x.Key != RUB).ToDictionary())
-                BalanceData[ticker].Price = CandleData[ticker].FindLast(x => x.Date <= CurrentDate.AddDays(-7))?.Close ?? 0.0;
         }
     }
 }

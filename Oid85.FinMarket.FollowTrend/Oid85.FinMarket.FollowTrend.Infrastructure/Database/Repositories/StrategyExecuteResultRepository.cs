@@ -70,40 +70,13 @@ namespace Oid85.FinMarket.FollowTrend.Infrastructure.Database.Repositories
         private static StrategyExecuteResult Map(StrategyExecuteResultEntity entity) => 
             new()
             {
-                Id = entity.Id,
-                StartDate = entity.StartDate,
-                EndDate = entity.EndDate,
-                Tickers = JsonSerializer.Deserialize<List<string>>(entity.Tickers)!,
-                EquityCurve = JsonSerializer.Deserialize<List<DateValue<double?>>>(entity.EquityCurve)!,
-                StrategyName = entity.StrategyName,
-                StrategyParams = entity.StrategyParams,
-                RecoveryFactor = entity.RecoveryFactor,
-                NetProfit = entity.NetProfit,                
-                MaxDrawdownPercent = entity.MaxDrawdownPercent,
-                StartMoney = entity.StartMoney,
-                EndMoney = entity.EndMoney,
-                TotalReturn = entity.TotalReturn,
-                AnnualYieldReturn = entity.AnnualYieldReturn,
-                ResultMessage = entity.ResultMessage
+
             };
 
         private static StrategyExecuteResultEntity Map(StrategyExecuteResult model) =>
             new()
             {
-                StartDate = model.StartDate,
-                EndDate = model.EndDate,
-                Tickers = JsonSerializer.Serialize(model.Tickers),
-                EquityCurve = JsonSerializer.Serialize(model.EquityCurve),
-                StrategyName = model.StrategyName,
-                StrategyParams = model.StrategyParams,
-                RecoveryFactor = model.RecoveryFactor,
-                NetProfit = model.NetProfit,
-                MaxDrawdownPercent = model.MaxDrawdownPercent,
-                StartMoney = model.StartMoney,
-                EndMoney = model.EndMoney,
-                TotalReturn = model.TotalReturn,
-                AnnualYieldReturn = model.AnnualYieldReturn,
-                ResultMessage = model.ResultMessage
+
             };
     }
 }

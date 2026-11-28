@@ -37,7 +37,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
                         StrategyName = x.StrategyName,
                         StrategyParams = x.StrategyParams,
                         RecoveryFactor = x.RecoveryFactor,
-                        NetProfit = x.NetProfit,
+                        NetProfit = x.TotalNetProfit,
                         AnnualYieldReturn = x.AnnualYieldReturn,
                     })
                     .OrderByDescending(x => x.AnnualYieldReturn)
@@ -59,7 +59,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
                         Name = $"{x.Number}. {x.StrategyName}: {x.StrategyParams}",
                         Color = KnownColors.DarkBlue,
                         ColorFill = KnownColors.DarkBlue,
-                        Data = strategyExecuteResults.Find(xx => xx.Id == x.Id)?.EquityCurve ?? []
+                        Data = []
                     })]
             };
         }
