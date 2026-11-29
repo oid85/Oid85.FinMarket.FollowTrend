@@ -122,9 +122,10 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
             {
                 Tickers = tickers,
                 Description = ToDescription(request.FollowTrendVersion, parameterSet["Period"], portfolioSettings!.Leverage),
-                EquitySeries = ToEquitySeries(totalSumValues, moneyValues, drawdownValues),                
+                EquitySeries = ToEquitySeries(totalSumValues, moneyValues, drawdownValues),  
+                PriceSeries = GetPriceSeries(tickers, candleData),
                 PositionWeightData = ToPositionWeightData(positionListData),
-                CurrentPositions = ToCurrentPositions(positionListData),
+                CurrentPositions = ToCurrentPositions(positionListData, portfolioSettings!.MoneySum, portfolioSettings!.Leverage),
                 Messages = processor.Messages,
                 TotalSumLife = portfolioSettings!.MoneySum,
                 Yield = GetYearPercentageYield(totalSumValues, [2024, 2025, 2026]),

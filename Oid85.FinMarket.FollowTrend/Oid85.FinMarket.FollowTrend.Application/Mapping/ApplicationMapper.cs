@@ -52,7 +52,45 @@ public static class ApplicationMapper
                     })]
             })];
 
-    public static List<CurrentPosition> ToCurrentPositions(Dictionary<string, List<PositionData>> positionWeightData) => [];
+    public static List<CurrentPosition> ToCurrentPositions(Dictionary<string, List<PositionData>> positionWeightData, double totalSum, double leverage)
+    {
+        var positionWeightDataLast = positionWeightData.ToDictionary(k => k.Key, v => v.Value[^1]);
+
+        List<CurrentPosition> positions = [];
+
+        int number = 0;
+
+        foreach (var (ticker, _) in positionWeightDataLast.Where(x => x.Value.Weight > 0))
+        {
+            number++;
+
+            var price = positionWeightDataLast[ticker].Price;
+            var weight = positionWeightDataLast[ticker].Weight;
+            var lot = positionWeightDataLast[ticker].Lot;
+            var cost = totalSum * positionWeightDataLast[ticker].Weight / (positionWeightDataLast.Count - 1);
+            var size = Convert.ToInt32(Math.Truncate(cost / price / lot) * lot);
+
+            if (ticker != KnownTickers.MON)
+            {
+                cost *= leverage;
+                size = Convert.ToInt32(Math.Truncate(Convert.ToDouble(size) * leverage));
+            }
+
+            var position = new CurrentPosition
+            {
+                Number = number,
+                Ticker = ticker,
+                Weight = weight,
+                Lot = lot,
+                Size = size,
+                Cost = cost.RoundTo(2)
+            };
+
+            positions.Add(position);
+        }
+
+        return positions;
+    }
 
     public static double GetYearPercentageYield(List<DateValue<double?>> totalSumValues, List<int> years)
     {
