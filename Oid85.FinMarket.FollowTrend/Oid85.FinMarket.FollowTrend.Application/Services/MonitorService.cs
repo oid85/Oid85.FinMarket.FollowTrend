@@ -31,7 +31,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
             var strategy = serviceProvider.GetRequiredKeyedService<Strategy>($"{request.FollowTrendVersion}");
 
             strategy.CandleData = candleData;
-            var parameterSet = new Dictionary<string, int> { { "Period", 15 } };
+            var parameterSet = new Dictionary<string, int> { { "Period", 10 } };
 
             var strategyExecuteResultData = tickers.ToDictionary(k => k, v => new StrategyExecuteResult());
 

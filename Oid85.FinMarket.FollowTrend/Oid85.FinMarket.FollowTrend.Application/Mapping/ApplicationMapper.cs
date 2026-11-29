@@ -184,9 +184,12 @@ public static class ApplicationMapper
                 .. portfolioTickers.Where(x => x == KnownTickers.MON)
             ];
 
+        var from = DateOnly.FromDateTime(DateTime.Today).AddDays(-90);
+        var to = DateOnly.FromDateTime(DateTime.Today);
+
         foreach (var ticker in tickers)
         {
-            var candles = candleData[ticker].TakeLast(30).ToList();
+            var candles = candleData[ticker].Where(x => x.Date >= from && x.Date <= to).ToList();
 
             series.Add(
                 new DiagramSeries
