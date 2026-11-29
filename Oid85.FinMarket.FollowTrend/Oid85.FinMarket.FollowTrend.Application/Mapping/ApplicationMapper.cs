@@ -14,7 +14,7 @@ public static class ApplicationMapper
         List<DateValue<double?>> moneyValues) =>
         [
             new DiagramSeries { Name = "Капитал", Color = KnownColors.Green, ColorFill = KnownColors.Green, Data = totalSumValues },
-            new DiagramSeries { Name = "Фонд ликвидности", Color = KnownColors.Blue, ColorFill = KnownColors.Blue, Data = moneyValues }
+            new DiagramSeries { Name = "Фонд ликвидности", Color = KnownColors.LightBlue, ColorFill = KnownColors.LightBlue, Data = moneyValues }
         ];
 
     public static List<DiagramSeries> ToShortEquitySeries(
@@ -22,7 +22,7 @@ public static class ApplicationMapper
         List<DateValue<double?>> moneyValues) =>
         [
             new DiagramSeries { Name = "Капитал", Color = KnownColors.Green, ColorFill = KnownColors.Green, Data = [.. totalSumValues.Where(x => x.Date >= DateOnly.FromDateTime(DateTime.Today.AddMonths(-3)) && x.Date <= DateOnly.FromDateTime(DateTime.Today))] },
-            new DiagramSeries { Name = "Фонд ликвидности", Color = KnownColors.Blue, ColorFill = KnownColors.Blue, Data = [.. moneyValues.Where(x => x.Date >= DateOnly.FromDateTime(DateTime.Today.AddMonths(-3)) && x.Date <= DateOnly.FromDateTime(DateTime.Today))] }
+            new DiagramSeries { Name = "Фонд ликвидности", Color = KnownColors.LightBlue, ColorFill = KnownColors.LightBlue, Data = [.. moneyValues.Where(x => x.Date >= DateOnly.FromDateTime(DateTime.Today.AddMonths(-3)) && x.Date <= DateOnly.FromDateTime(DateTime.Today))] }
         ];
 
     public static List<string> ToDescription(
@@ -40,7 +40,8 @@ public static class ApplicationMapper
             {
                 Ticker = x.Key,
                 PositionWeightItems = [.. x.Value
-                    .TakeLast(14)
+                    //.TakeLast(14)
+                    .Where(x => x.Date >= DateOnly.FromDateTime(DateTime.Today.AddYears(-3)) && x.Date <= DateOnly.FromDateTime(DateTime.Today))
                     .Select(xx =>
                     new PositionWeightItem
                     {
@@ -55,6 +56,8 @@ public static class ApplicationMapper
                         }
                     })]
             })];
+
+    public static List<CurrentPosition> ToCurrentPositions(Dictionary<string, List<PositionData>> positionWeightData) => [];
 
     public static StrategyExecuteResult ToStrategyExecuteResult(Strategy strategy)
     {

@@ -11,5 +11,6 @@ namespace Oid85.FinMarket.FollowTrend.Infrastructure.Database.Entities
         public string TickerListName { get; set; } = string.Empty;
         public string Tickers { get; set; } = string.Empty;
         public double MoneySum { get; set; }
+        public double Leverage { get; set; }
     }
 }

@@ -10,7 +10,6 @@ using Oid85.FinMarket.FollowTrend.Common.Utils;
 using Oid85.FinMarket.FollowTrend.Core.Models;
 using Oid85.FinMarket.FollowTrend.Core.Requests;
 using Oid85.FinMarket.FollowTrend.Core.Responses;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 using static Oid85.FinMarket.FollowTrend.Application.Mapping.ApplicationMapper;
 using static Oid85.FinMarket.FollowTrend.Application.Mapping.TerminalMapper;
 using static Oid85.FinMarket.FollowTrend.Common.KnownConstants.KnownTickers;
@@ -18,8 +17,7 @@ using static Oid85.FinMarket.FollowTrend.Common.KnownConstants.KnownTickers;
 namespace Oid85.FinMarket.FollowTrend.Application.Services
 {
     public class MonitorService(
-        IDataService dataService,
-        IParameterRepository parameterRepository,
+        IDataService dataService,        
         IPortfolioSettingRepository portfolioSettingRepository,
         ITraderFinamApiClient traderFinamApiClient,
         IServiceProvider serviceProvider)
@@ -37,7 +35,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
             var strategy = serviceProvider.GetRequiredKeyedService<Strategy>($"{request.FollowTrendVersion}");
 
             strategy.CandleData = candleData;
-            var parameterSet = new Dictionary<string, int> { { "Period", 10 } };
+            var parameterSet = new Dictionary<string, int> { { "Period", 15 } };
 
             var strategyExecuteResultData = tickers.ToDictionary(k => k, v => new StrategyExecuteResult());
 
@@ -50,7 +48,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
                 strategyExecuteResultData[ticker] = ToStrategyExecuteResult(strategy);
             }
 
-            var from = DateOnly.FromDateTime(DateTime.Today.AddYears(-5));
+            var from = DateOnly.FromDateTime(DateTime.Today.AddYears(-3));
             var to = DateOnly.FromDateTime(DateTime.Today);
             var weeks = DateUtils.GetWeeks(from, to);            
             
@@ -97,7 +95,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
                 InstrumentData = instrumentData,
                 Tickers = tickers,
                 StartMoneySum = portfolioSettings!.MoneySum,                
-                Leverage = 3.0
+                Leverage = portfolioSettings!.Leverage
             };
 
             processor.Reset();
@@ -110,7 +108,6 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
                 var positionData = positionListData.ToDictionary(k => k.Key, v => v.Value.FindLast(x => x.Date <= date)!);
                 positionData[MON].Weight = positionData.Count - positionData.Values.Where(x => x.Weight > 0.0).Sum(x => x.Weight) - 1;
 
-                processor.CurrentDate = date;
                 processor.SyncPositions(positionData);
 
                 totalSumValues.Add(new () { Date = date, Value = processor.TotalSum });
@@ -124,6 +121,8 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
                 EquitySeries = ToEquitySeries(totalSumValues, moneyValues),
                 ShortEquitySeries = ToShortEquitySeries(totalSumValues, moneyValues),
                 PositionWeightData = ToPositionWeightData(positionListData),
+                CurrentPositions = ToCurrentPositions(positionListData),
+                Messages = processor.Messages,
                 TotalSumLife = portfolioSettings!.MoneySum
             };
 

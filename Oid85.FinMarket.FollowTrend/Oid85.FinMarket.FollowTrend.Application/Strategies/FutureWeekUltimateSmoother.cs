@@ -1,5 +1,4 @@
 ﻿using Oid85.FinMarket.FollowTrend.Application.Interfaces.Factories;
-using Oid85.FinMarket.FollowTrend.Common.KnownConstants;
 using Oid85.FinMarket.FollowTrend.Core.Models;
 
 namespace Oid85.FinMarket.FollowTrend.Application.Strategies

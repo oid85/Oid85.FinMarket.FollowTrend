@@ -9,8 +9,6 @@ namespace Oid85.FinMarket.FollowTrend.Core.Models
         
         public double StartMoneySum { get; set; } = 0.0;
 
-        public DateOnly CurrentDate { get; set; } = DateOnly.MinValue;
-
         public Dictionary<string, Balance> BalanceData { get; set; } = [];
 
         public Dictionary<string, List<Candle>> CandleData { get; set; } = [];
@@ -23,9 +21,8 @@ namespace Oid85.FinMarket.FollowTrend.Core.Models
 
         public double Money => BalanceData.Where(x => x.Key is RUB or MON).Sum(x => x.Value.Cost);
 
-        /// <summary>
-        /// Сбросить настройки процессора
-        /// </summary>
+        public List<StrategyMessage> Messages { get; set; } = [];
+
         public void Reset()
         {
             BalanceData = Tickers.ToDictionary(k => k, v => new Balance());
@@ -38,9 +35,12 @@ namespace Oid85.FinMarket.FollowTrend.Core.Models
         /// </summary>        
         public void SyncPositions(Dictionary<string, PositionData> positionData, bool openPositionMon = true)
         {
-            // Обновляем цены инструментов
+            // Обновляем данные
             foreach (var (ticker, _) in positionData)
+            {
                 BalanceData[ticker].Price = positionData[ticker].Price;
+                BalanceData[ticker].PositionType = positionData[ticker].PositionType;
+            }
 
             // Закрываем все позиции
             ClosePositions();

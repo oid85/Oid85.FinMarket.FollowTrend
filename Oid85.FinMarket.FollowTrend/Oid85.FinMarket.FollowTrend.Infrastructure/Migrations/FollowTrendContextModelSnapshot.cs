@@ -50,6 +50,9 @@ namespace Oid85.FinMarket.FollowTrend.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<double>("Leverage")
+                        .HasColumnType("double precision");
+
                     b.Property<double>("MoneySum")
                         .HasColumnType("double precision");
 
@@ -80,20 +83,48 @@ namespace Oid85.FinMarket.FollowTrend.Infrastructure.Migrations
                     b.Property<double>("AnnualYieldReturn")
                         .HasColumnType("double precision");
 
+                    b.Property<double>("AverageNetProfit")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("AverageNetProfitPercent")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("CurrentPosition")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("CurrentPositionCost")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("Drawdown")
+                        .HasColumnType("double precision");
+
                     b.Property<DateOnly>("EndDate")
                         .HasColumnType("date");
 
                     b.Property<double>("EndMoney")
                         .HasColumnType("double precision");
 
-                    b.Property<string>("EquityCurve")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<double>("MaxDrawdown")
+                        .HasColumnType("double precision");
 
                     b.Property<double>("MaxDrawdownPercent")
                         .HasColumnType("double precision");
 
                     b.Property<double>("NetProfit")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("NumberPositions")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PortfolioName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ProcessName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<double>("ProfitFactor")
                         .HasColumnType("double precision");
 
                     b.Property<double>("RecoveryFactor")
@@ -109,6 +140,10 @@ namespace Oid85.FinMarket.FollowTrend.Infrastructure.Migrations
                     b.Property<double>("StartMoney")
                         .HasColumnType("double precision");
 
+                    b.Property<string>("StrategyDescription")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("StrategyName")
                         .IsRequired()
                         .HasColumnType("text");
@@ -117,11 +152,21 @@ namespace Oid85.FinMarket.FollowTrend.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("Tickers")
+                    b.Property<string>("StrategyParamsHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Ticker")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<double>("TotalReturn")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("WinningPositions")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("WinningTradesPercent")
                         .HasColumnType("double precision");
 
                     b.HasKey("Id");

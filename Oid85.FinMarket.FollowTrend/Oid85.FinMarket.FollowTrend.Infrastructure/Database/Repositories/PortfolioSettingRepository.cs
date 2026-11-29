@@ -41,7 +41,8 @@ namespace Oid85.FinMarket.FollowTrend.Infrastructure.Database.Repositories
                 Name = entity.Name,
                 TickerListName = entity.TickerListName,
                 Tickers = JsonSerializer.Deserialize<List<string>>(entity.Tickers)!,
-                MoneySum = entity.MoneySum
+                MoneySum = entity.MoneySum,
+                Leverage = entity.Leverage
             };
 
     }
