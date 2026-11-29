@@ -9,7 +9,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Strategies
     {
         public override string StrategyName { get; set; } = nameof(FutureWeekUltimateSmoother);
 
-        public override string StrategyDescription { get; set; } = "FutureWeekUltimateSmoother";
+        public override string StrategyDescription { get; set; } = "Фьючерсы. Недельный таймфрейм. Индикатор UltimateSmoother";
 
         public override List<StrategyParameter> StrategyParameters { get; set; } =
             [
