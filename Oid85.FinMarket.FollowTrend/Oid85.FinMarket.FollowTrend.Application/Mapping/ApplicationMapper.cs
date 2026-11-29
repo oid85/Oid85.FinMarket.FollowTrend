@@ -103,7 +103,9 @@ public static class ApplicationMapper
 
         if (firstValue == 0.0) return 0.0;
 
-        return ((lastValue - firstValue) / firstValue * 100.0).RoundTo(2);
+        var countYears = (dataValues.Last().Date.ToDateTime(TimeOnly.MinValue) - dataValues.First().Date.ToDateTime(TimeOnly.MinValue)).TotalDays / 365.0;
+
+        return ((lastValue - firstValue) / firstValue * 100.0 / countYears).RoundTo(2);
     }
 
     public static double GetYearPercentageYield(List<DateValue<double?>> totalSumValues, int year)
