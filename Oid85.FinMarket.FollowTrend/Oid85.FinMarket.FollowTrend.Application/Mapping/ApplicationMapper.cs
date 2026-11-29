@@ -1,9 +1,9 @@
 ﻿using System.Text.Json;
+using Oid85.FinMarket.FollowTrend.Common.Extensions;
 using Oid85.FinMarket.FollowTrend.Common.KnownConstants;
 using Oid85.FinMarket.FollowTrend.Common.Utils;
 using Oid85.FinMarket.FollowTrend.Core.Models;
 using Oid85.FinMarket.FollowTrend.Core.Responses;
-using Skender.Stock.Indicators;
 
 namespace Oid85.FinMarket.FollowTrend.Application.Mapping;
 
@@ -11,26 +11,22 @@ public static class ApplicationMapper
 {
     public static List<DiagramSeries> ToEquitySeries(
         List<DateValue<double?>> totalSumValues,
-        List<DateValue<double?>> moneyValues) =>
+        List<DateValue<double?>> moneyValues,
+        List<DateValue<double?>> drawdownValues) =>
         [
             new DiagramSeries { Name = "Капитал", Color = KnownColors.Green, ColorFill = KnownColors.Green, Data = totalSumValues },
-            new DiagramSeries { Name = "Фонд ликвидности", Color = KnownColors.LightBlue, ColorFill = KnownColors.LightBlue, Data = moneyValues }
-        ];
-
-    public static List<DiagramSeries> ToShortEquitySeries(
-        List<DateValue<double?>> totalSumValues,
-        List<DateValue<double?>> moneyValues) =>
-        [
-            new DiagramSeries { Name = "Капитал", Color = KnownColors.Green, ColorFill = KnownColors.Green, Data = [.. totalSumValues.Where(x => x.Date >= DateOnly.FromDateTime(DateTime.Today.AddMonths(-3)) && x.Date <= DateOnly.FromDateTime(DateTime.Today))] },
-            new DiagramSeries { Name = "Фонд ликвидности", Color = KnownColors.LightBlue, ColorFill = KnownColors.LightBlue, Data = [.. moneyValues.Where(x => x.Date >= DateOnly.FromDateTime(DateTime.Today.AddMonths(-3)) && x.Date <= DateOnly.FromDateTime(DateTime.Today))] }
+            new DiagramSeries { Name = "Фонд ликвидности", Color = KnownColors.LightBlue, ColorFill = KnownColors.LightBlue, Data = moneyValues },
+            new DiagramSeries { Name = "Просадка", Color = KnownColors.Red, ColorFill = KnownColors.Red, Data = drawdownValues }
         ];
 
     public static List<string> ToDescription(
         string strategyName,
-        int period) =>
+        int period,
+        double leverage) =>
         [
             $"{strategyName}",
-            $"Период: {period} недель"
+            $"Период: {period} недель",
+            $"Плечо: {leverage}"
         ];
 
     public static List<PositionWeightData> ToPositionWeightData(Dictionary<string, List<PositionData>> positionWeightData) =>
@@ -39,8 +35,7 @@ public static class ApplicationMapper
             new PositionWeightData
             {
                 Ticker = x.Key,
-                PositionWeightItems = [.. x.Value
-                    //.TakeLast(14)
+                PositionWeightItems = [.. x.Value                    
                     .Where(x => x.Date >= DateOnly.FromDateTime(DateTime.Today.AddYears(-3)) && x.Date <= DateOnly.FromDateTime(DateTime.Today))
                     .Select(xx =>
                     new PositionWeightItem
@@ -58,6 +53,121 @@ public static class ApplicationMapper
             })];
 
     public static List<CurrentPosition> ToCurrentPositions(Dictionary<string, List<PositionData>> positionWeightData) => [];
+
+    public static double GetYearPercentageYield(List<DateValue<double?>> totalSumValues, List<int> years)
+    {
+        var dataValues = totalSumValues.Where(x => years.Contains(x.Date.Year)).OrderBy(x => x.Date).ToList();
+
+        if (dataValues is null or []) return 0.0;
+
+        double firstValue = dataValues.First().Value ?? 0.0;
+        double lastValue = dataValues.Last().Value ?? 0.0;
+
+        if (firstValue == 0.0) return 0.0;
+
+        return ((lastValue - firstValue) / firstValue * 100.0).RoundTo(2);
+    }
+
+    public static double GetYearPercentageYield(List<DateValue<double?>> totalSumValues, int year)
+    {
+        var dataValues = totalSumValues.Where(x => x.Date.Year == year).ToList();
+
+        if (dataValues is null or []) return 0.0;
+
+        double firstValue = dataValues.First().Value ?? 0.0;
+        double lastValue = dataValues.Last().Value ?? 0.0;
+
+        if (firstValue == 0.0) return 0.0;
+
+        return ((lastValue - firstValue) / firstValue * 100.0).RoundTo(2);
+    }
+
+    public static double GetPercentageYield(List<DateValue<double?>> totalSumValues, int days)
+    {
+        var from = DateOnly.FromDateTime(DateTime.Today).AddDays(-1 * days);
+        var to = DateOnly.FromDateTime(DateTime.Today);
+
+        var dataValues = totalSumValues.Where(x => x.Date >= from && x.Date <= to).ToList();
+
+        if (dataValues is null or []) return 0.0;
+
+        double firstValue = dataValues.First().Value ?? 0.0;
+        double lastValue = dataValues.Last().Value ?? 0.0;
+
+        if (firstValue == 0.0) return 0.0;
+
+        return ((lastValue - firstValue) / firstValue * 100.0).RoundTo(2);
+    }
+
+    public static List<DateValue<double?>> GetDrawdownSeries(List<DateValue<double?>> totalSumValues, bool inPercent = false)
+    {
+        List<DateValue<double?>> drawdownValues = [];
+
+        for (int i = 0; i < totalSumValues.Count; i++)
+        {
+            if (i == 0)
+                drawdownValues.Add(
+                    new DateValue<double?>
+                    {
+                        Date = totalSumValues[i].Date,
+                        Value = 0.0
+                    });
+
+            else
+            {
+                var maxEquity = totalSumValues.Take(i).Max(x => x.Value);
+
+                var dateValue = new DateValue<double?>
+                {
+                    Date = totalSumValues[i].Date,
+                    Value = 0.0
+                };
+
+                if (totalSumValues[i].Value <= maxEquity)
+                    dateValue.Value = inPercent
+                        ? ((totalSumValues[i].Value - maxEquity) / maxEquity * 100.0).RoundTo(2)
+                        : (totalSumValues[i].Value - maxEquity).RoundTo(2);
+
+                drawdownValues.Add(dateValue);
+            }
+        }
+
+        return drawdownValues;
+    }
+
+    public static List<DiagramSeries> GetPriceSeries(
+        List<string> portfolioTickers,
+        Dictionary<string, List<Candle>> candleData)
+    {
+        var series = new List<DiagramSeries>();
+
+        List<string> tickers = [
+            .. portfolioTickers.Where(x => x != KnownTickers.MON).OrderBy(x => x),
+                .. portfolioTickers.Where(x => x == KnownTickers.MON)
+            ];
+
+        foreach (var ticker in tickers)
+        {
+            var candles = candleData[ticker].TakeLast(30).ToList();
+
+            series.Add(
+                new DiagramSeries
+                {
+                    Name = ticker,
+                    Color = KnownColors.Blue,
+                    ColorFill = KnownColors.LightBlue,
+                    Data = [.. candles
+                        .Select(x =>
+                        new DateValue<double?>
+                        {
+                            Date = x.Date,
+                            Value = x.Close.RoundTo(4)
+                        })]
+                });
+        }
+
+        return series;
+    }
 
     public static StrategyExecuteResult ToStrategyExecuteResult(Strategy strategy)
     {
@@ -102,14 +212,4 @@ public static class ApplicationMapper
 
         return result;
     }
-
-    public static Quote Map(Candle model) =>
-        new()
-        {
-            Open = Convert.ToDecimal(model.Open),
-            Close = Convert.ToDecimal(model.Close),
-            High = Convert.ToDecimal(model.High),
-            Low = Convert.ToDecimal(model.Low),
-            Date = model.Date.ToDateTime(TimeOnly.MinValue)
-        };
 }

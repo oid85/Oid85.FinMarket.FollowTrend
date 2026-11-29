@@ -1,6 +1,4 @@
-﻿using Oid85.FinMarket.FollowTrend.Core.Models;
-
-namespace Oid85.FinMarket.FollowTrend.Application.Interfaces.Factories;
+﻿namespace Oid85.FinMarket.FollowTrend.Application.Interfaces.Factories;
 
 public interface IIndicatorFactory
 {
