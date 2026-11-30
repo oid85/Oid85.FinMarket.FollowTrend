@@ -25,11 +25,10 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
         public async Task<MonitorResponse> MonitorVersionAsync(MonitorRequest request)
         {            
             var portfolioSettings = await portfolioSettingRepository.GetAsync(request.FollowTrendVersion);
-
-            var parameterSet = portfolioSettings!.StrategyParams;
-            var tickers = portfolioSettings.Tickers;
+            
+            var tickers = portfolioSettings!.Tickers;
             var candleData = await dataService.GetWeekCandleDataAsync(tickers);
-            var ultimateSmootherData = await dataService.GetWeekUltimateSmootherDataAsync(tickers, parameterSet["Period"]);
+            var ultimateSmootherData = await dataService.GetWeekUltimateSmootherDataAsync(tickers, portfolioSettings.StrategyParams["Period"]);
             var instrumentData = await dataService.GetInstrumentDataAsync(tickers);
 
             var strategy = serviceProvider.GetRequiredKeyedService<Strategy>($"{request.FollowTrendVersion}");
@@ -41,9 +40,8 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
             foreach (var ticker in tickers)
             {
                 strategy.Ticker = ticker;
-                strategy.Init(parameterSet, portfolioSettings.MoneySum);
+                strategy.Init(portfolioSettings.StrategyParams, portfolioSettings.MoneySum);
                 strategy.Execute();
-
                 strategyExecuteResultData[ticker] = ToStrategyExecuteResult(strategy);
             }
 
@@ -125,7 +123,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
             var response = new MonitorResponse
             {
                 Tickers = tickers,
-                Description = ToDescription(request.FollowTrendVersion, parameterSet["Period"], portfolioSettings.Leverage),
+                Description = ToDescription(request.FollowTrendVersion, portfolioSettings.StrategyParams["Period"], portfolioSettings.Leverage),
                 EquitySeries = ToEquitySeries(totalSumValues, moneyValues, drawdownValues),
                 PriceSeries = ToPriceSeries(tickers, candleData, ultimateSmootherData),
                 PositionWeightData = ToPositionWeightData(positionListData),
