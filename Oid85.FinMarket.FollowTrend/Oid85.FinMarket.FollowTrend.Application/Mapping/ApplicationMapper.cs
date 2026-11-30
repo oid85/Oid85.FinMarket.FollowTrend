@@ -175,7 +175,7 @@ public static class ApplicationMapper
         return drawdownValues;
     }
 
-    public static List<DiagramSeries> GetPriceSeries(
+    public static List<DiagramSeries> ToPriceSeries(
         List<string> portfolioTickers,
         Dictionary<string, List<Candle>> candleData,
         Dictionary<string, List<DateValue<double>>> ultimateSmootherData)

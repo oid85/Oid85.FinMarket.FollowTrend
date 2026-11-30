@@ -120,13 +120,14 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
             double maxDrawdown = drawdownValues.Count == 0 ? 0 : drawdownValues.Min(x => x.Value ?? 0);            
             double maxDrawdownPercent = totalSumValues.Count == 0 ? 0.0 : maxDrawdown / totalSumValuesMax * 100.0;
             double currentDrawdownPercent = totalSumValues.Count == 0 ? 0.0 : (totalSumValuesLast - totalSumValuesMax) / totalSumValuesMax * 100.0;
+            double yieldWeek = totalSumValues.Count < 2 ? 0.0 : (totalSumValues[^1].Value ?? 0 - totalSumValues[^2].Value ?? 0) / totalSumValues[^2].Value ?? 0 * 100.0;
 
             var response = new MonitorResponse
             {
                 Tickers = tickers,
                 Description = ToDescription(request.FollowTrendVersion, parameterSet["Period"], portfolioSettings.Leverage),
                 EquitySeries = ToEquitySeries(totalSumValues, moneyValues, drawdownValues),
-                PriceSeries = GetPriceSeries(tickers, candleData, ultimateSmootherData),
+                PriceSeries = ToPriceSeries(tickers, candleData, ultimateSmootherData),
                 PositionWeightData = ToPositionWeightData(positionListData),
                 CurrentPositions = ToCurrentPositions(positionListData, portfolioSettings.MoneySum, portfolioSettings.Leverage),
                 Messages = processor.Messages,
@@ -138,7 +139,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
                 YieldYear = GetPercentageYield(totalSumValues, 365),
                 YieldQuarter = GetPercentageYield(totalSumValues, 90),
                 YieldMonth = GetPercentageYield(totalSumValues, 30),
-                YieldWeek = totalSumValues.Count == 0 ? 0.0 : ((totalSumValues[^1].Value ?? 0 - totalSumValues[^2].Value ?? 0) / totalSumValues[^2].Value ?? 0 * 100.0).RoundTo(2),
+                YieldWeek = yieldWeek.RoundTo(2),
                 MaxDrawdownPercent = maxDrawdownPercent.RoundTo(2),
                 CurrentDrawdownPercent = currentDrawdownPercent.RoundTo(2)
             };
