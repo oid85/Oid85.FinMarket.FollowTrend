@@ -22,5 +22,6 @@ public static class ServiceCollectionExtensions
         services.AddKeyedTransient<Strategy, FutureWeekUltimateSmoother>(nameof(FutureWeekUltimateSmoother));
         services.AddKeyedTransient<Strategy, ShareWeekUltimateSmoother>(nameof(ShareWeekUltimateSmoother));
         services.AddKeyedTransient<Strategy, EtfWeekUltimateSmoother>(nameof(EtfWeekUltimateSmoother));
+        services.AddKeyedTransient<Strategy, WeekUltimateSmoother>(nameof(WeekUltimateSmoother));
     }
 }
