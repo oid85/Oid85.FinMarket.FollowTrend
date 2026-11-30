@@ -183,8 +183,7 @@ public static class ApplicationMapper
         var result = new List<List<DiagramSeries>>();        
 
         List<string> tickers = [
-                .. portfolioTickers.Where(x => x != KnownTickers.MON).OrderBy(x => x),
-                .. portfolioTickers.Where(x => x == KnownTickers.MON)
+                .. portfolioTickers.Where(x => x != KnownTickers.MON).OrderBy(x => x)
             ];
 
         var from = DateOnly.FromDateTime(DateTime.Today).AddDays(-90);
@@ -197,7 +196,7 @@ public static class ApplicationMapper
 
             var priceSeries = new DiagramSeries
             {
-                Name = ticker,
+                Name = $"{ticker} Price",
                 Color = KnownColors.Blue,
                 ColorFill = KnownColors.LightBlue,
                 Data = [.. candles.Select(x => new DateValue<double?> { Date = x.Date, Value = x.Close.RoundTo(4) })]
@@ -205,9 +204,9 @@ public static class ApplicationMapper
 
             var ultimateSmootherSeries = new DiagramSeries
             {
-                Name = ticker,
-                Color = KnownColors.Green,
-                ColorFill = KnownColors.Green,
+                Name = $"{ticker} UltimateSmoother",
+                Color = KnownColors.DarkGreen,
+                ColorFill = KnownColors.DarkGreen,
                 Data = [.. ultimateSmootherValues.Select(x => new DateValue<double?> { Date = x.Date, Value = x.Value.RoundTo(4) })]
             };
 
