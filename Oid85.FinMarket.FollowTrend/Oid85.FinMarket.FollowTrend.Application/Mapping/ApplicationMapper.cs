@@ -175,15 +175,15 @@ public static class ApplicationMapper
         return drawdownValues;
     }
 
-    public static List<DiagramSeries> ToPriceSeries(
+    public static List<List<DiagramSeries>> ToPriceSeries(
         List<string> portfolioTickers,
         Dictionary<string, List<Candle>> candleData,
         Dictionary<string, List<DateValue<double>>> ultimateSmootherData)
     {
-        var series = new List<DiagramSeries>();
+        var result = new List<List<DiagramSeries>>();        
 
         List<string> tickers = [
-            .. portfolioTickers.Where(x => x != KnownTickers.MON).OrderBy(x => x),
+                .. portfolioTickers.Where(x => x != KnownTickers.MON).OrderBy(x => x),
                 .. portfolioTickers.Where(x => x == KnownTickers.MON)
             ];
 
@@ -194,23 +194,24 @@ public static class ApplicationMapper
         {
             var candles = candleData[ticker].Where(x => x.Date >= from && x.Date <= to).ToList();
 
-            series.Add(
-                new DiagramSeries
-                {
-                    Name = ticker,
-                    Color = KnownColors.Blue,
-                    ColorFill = KnownColors.LightBlue,
-                    Data = [.. candles
-                        .Select(x =>
-                        new DateValue<double?>
-                        {
-                            Date = x.Date,
-                            Value = x.Close.RoundTo(4)
-                        })]
-                });
+            var priceSeries = new DiagramSeries
+            {
+                Name = ticker,
+                Color = KnownColors.Blue,
+                ColorFill = KnownColors.LightBlue,
+                Data = [.. candles
+                            .Select(x =>
+                            new DateValue<double?>
+                            {
+                                Date = x.Date,
+                                Value = x.Close.RoundTo(4)
+                            })]
+            };
+
+            result.Add([priceSeries]);
         }
 
-        return series;
+        return result;
     }
 
     public static StrategyExecuteResult ToStrategyExecuteResult(Strategy strategy)

@@ -8,7 +8,7 @@ namespace Oid85.FinMarket.FollowTrend.Core.Responses
         public List<string> Tickers { get; set; } = [];
         public List<string> Description { get; set; } = [];
         public List<DiagramSeries> EquitySeries { get; set; } = [];        
-        public List<DiagramSeries> PriceSeries { get; set; } = [];       
+        public List<List<DiagramSeries>> PriceSeries { get; set; } = [];       
         public List<CurrentPosition> CurrentPositions { get; set; } = [];
         public List<StrategyMessage> Messages { get; set; } = [];
         public double Yield { get; set; } = 0.0;        
