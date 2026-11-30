@@ -193,6 +193,7 @@ public static class ApplicationMapper
         foreach (var ticker in tickers)
         {
             var candles = candleData[ticker].Where(x => x.Date >= from && x.Date <= to).ToList();
+            var ultimateSmootherValues = ultimateSmootherData[ticker].Where(x => x.Date >= from && x.Date <= to).ToList();
 
             var priceSeries = new DiagramSeries
             {
@@ -202,7 +203,15 @@ public static class ApplicationMapper
                 Data = [.. candles.Select(x => new DateValue<double?> { Date = x.Date, Value = x.Close.RoundTo(4) })]
             };
 
-            result.Add([priceSeries]);
+            var ultimateSmootherSeries = new DiagramSeries
+            {
+                Name = ticker,
+                Color = KnownColors.Green,
+                ColorFill = KnownColors.Green,
+                Data = [.. ultimateSmootherValues.Select(x => new DateValue<double?> { Date = x.Date, Value = x.Value.RoundTo(4) })]
+            };
+
+            result.Add([priceSeries, ultimateSmootherSeries]);
         }
 
         return result;
