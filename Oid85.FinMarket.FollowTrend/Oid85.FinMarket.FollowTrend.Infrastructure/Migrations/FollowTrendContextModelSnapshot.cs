@@ -60,6 +60,10 @@ namespace Oid85.FinMarket.FollowTrend.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("StrategyParams")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("TickerListName")
                         .IsRequired()
                         .HasColumnType("text");

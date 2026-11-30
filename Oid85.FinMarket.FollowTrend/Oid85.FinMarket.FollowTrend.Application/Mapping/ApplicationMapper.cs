@@ -177,7 +177,8 @@ public static class ApplicationMapper
 
     public static List<DiagramSeries> GetPriceSeries(
         List<string> portfolioTickers,
-        Dictionary<string, List<Candle>> candleData)
+        Dictionary<string, List<Candle>> candleData,
+        Dictionary<string, List<DateValue<double>>> ultimateSmootherData)
     {
         var series = new List<DiagramSeries>();
 

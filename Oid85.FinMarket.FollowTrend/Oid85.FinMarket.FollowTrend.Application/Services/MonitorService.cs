@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using Oid85.FinMarket.FollowTrend.Application.Interfaces.ApiClients;
 using Oid85.FinMarket.FollowTrend.Application.Interfaces.Repositories;
 using Oid85.FinMarket.FollowTrend.Application.Interfaces.Services;
@@ -22,23 +23,25 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
         : IMonitorService
     {
         public async Task<MonitorResponse> MonitorVersionAsync(MonitorRequest request)
-        {
+        {            
             var portfolioSettings = await portfolioSettingRepository.GetAsync(request.FollowTrendVersion);
-            var tickers = portfolioSettings!.Tickers;
+
+            var parameterSet = portfolioSettings!.StrategyParams;
+            var tickers = portfolioSettings.Tickers;
             var candleData = await dataService.GetWeekCandleDataAsync(tickers);
+            var ultimateSmootherData = await dataService.GetWeekUltimateSmootherDataAsync(tickers, parameterSet["Period"]);
             var instrumentData = await dataService.GetInstrumentDataAsync(tickers);
 
             var strategy = serviceProvider.GetRequiredKeyedService<Strategy>($"{request.FollowTrendVersion}");
 
             strategy.CandleData = candleData;
-            var parameterSet = new Dictionary<string, int> { { "Period", 10 } };
-
+                        
             var strategyExecuteResultData = tickers.ToDictionary(k => k, v => new StrategyExecuteResult());
 
             foreach (var ticker in tickers)
             {
                 strategy.Ticker = ticker;
-                strategy.Init(parameterSet, portfolioSettings!.MoneySum);
+                strategy.Init(parameterSet, portfolioSettings.MoneySum);
                 strategy.Execute();
 
                 strategyExecuteResultData[ticker] = ToStrategyExecuteResult(strategy);
@@ -90,8 +93,8 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
                 CandleData = candleData,
                 InstrumentData = instrumentData,
                 Tickers = tickers,
-                StartMoneySum = portfolioSettings!.MoneySum,                
-                Leverage = portfolioSettings!.Leverage
+                StartMoneySum = portfolioSettings.MoneySum,                
+                Leverage = portfolioSettings.Leverage
             };
 
             processor.Reset();
@@ -121,13 +124,13 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
             var response = new MonitorResponse
             {
                 Tickers = tickers,
-                Description = ToDescription(request.FollowTrendVersion, parameterSet["Period"], portfolioSettings!.Leverage),
-                EquitySeries = ToEquitySeries(totalSumValues, moneyValues, drawdownValues),  
-                PriceSeries = GetPriceSeries(tickers, candleData),
+                Description = ToDescription(request.FollowTrendVersion, parameterSet["Period"], portfolioSettings.Leverage),
+                EquitySeries = ToEquitySeries(totalSumValues, moneyValues, drawdownValues),
+                PriceSeries = GetPriceSeries(tickers, candleData, ultimateSmootherData),
                 PositionWeightData = ToPositionWeightData(positionListData),
-                CurrentPositions = ToCurrentPositions(positionListData, portfolioSettings!.MoneySum, portfolioSettings!.Leverage),
+                CurrentPositions = ToCurrentPositions(positionListData, portfolioSettings.MoneySum, portfolioSettings.Leverage),
                 Messages = processor.Messages,
-                TotalSumLife = portfolioSettings!.MoneySum,
+                TotalSumLife = portfolioSettings.MoneySum,
                 Yield = GetYearPercentageYield(totalSumValues, [2024, 2025, 2026]),
                 Yield2024 = GetYearPercentageYield(totalSumValues, 2024),
                 Yield2025 = GetYearPercentageYield(totalSumValues, 2025),
