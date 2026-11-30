@@ -20,5 +20,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IIndicatorFactory, IndicatorFactory>();
 
         services.AddKeyedTransient<Strategy, FutureWeekUltimateSmoother>(nameof(FutureWeekUltimateSmoother));
+        services.AddKeyedTransient<Strategy, ShareWeekUltimateSmoother>(nameof(ShareWeekUltimateSmoother));
+        services.AddKeyedTransient<Strategy, EtfWeekUltimateSmoother>(nameof(EtfWeekUltimateSmoother));
     }
 }
