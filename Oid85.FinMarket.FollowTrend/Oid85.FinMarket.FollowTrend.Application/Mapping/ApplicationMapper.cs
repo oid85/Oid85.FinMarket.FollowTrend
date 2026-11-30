@@ -199,13 +199,7 @@ public static class ApplicationMapper
                 Name = ticker,
                 Color = KnownColors.Blue,
                 ColorFill = KnownColors.LightBlue,
-                Data = [.. candles
-                            .Select(x =>
-                            new DateValue<double?>
-                            {
-                                Date = x.Date,
-                                Value = x.Close.RoundTo(4)
-                            })]
+                Data = [.. candles.Select(x => new DateValue<double?> { Date = x.Date, Value = x.Close.RoundTo(4) })]
             };
 
             result.Add([priceSeries]);
