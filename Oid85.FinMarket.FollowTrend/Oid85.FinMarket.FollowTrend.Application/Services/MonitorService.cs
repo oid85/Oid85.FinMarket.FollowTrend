@@ -23,7 +23,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
         : IMonitorService
     {
         public async Task<MonitorResponse> MonitorVersionAsync(MonitorRequest request)
-        {            
+        {
             var portfolioSettings = await portfolioSettingRepository.GetAsync(request.FollowTrendVersion);
             
             var tickers = portfolioSettings!.Tickers;

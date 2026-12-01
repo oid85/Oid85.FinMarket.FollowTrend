@@ -186,7 +186,7 @@ public static class ApplicationMapper
                 .. portfolioTickers.Where(x => x != KnownTickers.MON).OrderBy(x => x)
             ];
 
-        var from = DateOnly.FromDateTime(DateTime.Today).AddDays(-90);
+        var from = DateOnly.FromDateTime(DateTime.Today).AddMonths(-6);
         var to = DateOnly.FromDateTime(DateTime.Today);
 
         foreach (var ticker in tickers)

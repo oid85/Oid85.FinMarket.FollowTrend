@@ -57,7 +57,9 @@ namespace Oid85.FinMarket.FollowTrend.Common.Utils
                 startDate = sunday.AddDays(1);
             }
 
-            return result;
+            var today = DateOnly.FromDateTime(DateTime.Today);
+
+            return [.. result.Where(x => x.EndDate <= today)];
         }
     }
 }

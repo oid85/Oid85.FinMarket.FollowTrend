@@ -123,9 +123,6 @@ public class Strategy
     public void Draw(int candleIndex)
     {
         DiagramPoints[candleIndex].Price = Candles[candleIndex].Close;
-
-        if (LastActivePosition is not null && LastActivePosition.IsLong)
-            DiagramPoints[candleIndex].LongPositionIndicator = Candles[candleIndex].Close;
     }
 
     /// <summary>
