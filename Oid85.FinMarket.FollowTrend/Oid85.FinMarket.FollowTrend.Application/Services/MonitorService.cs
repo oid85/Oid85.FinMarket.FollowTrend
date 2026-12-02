@@ -123,7 +123,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
             var response = new MonitorResponse
             {
                 Tickers = tickers,
-                Description = ToDescription(request.FollowTrendVersion, portfolioSettings.StrategyParams["Period"], portfolioSettings.Leverage),
+                Description = ToDescription(request.FollowTrendVersion, portfolioSettings.StrategyParams["Period"], portfolioSettings.Leverage, tickers, portfolioSettings.MoneySum),
                 EquitySeries = ToEquitySeries(totalSumValues, moneyValues, drawdownValues),
                 PriceSeries = ToPriceSeries(tickers, candleData, ultimateSmootherData),
                 PositionWeightData = ToPositionWeightData(positionListData),
@@ -153,8 +153,13 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
 
         public async Task<TerminalResponse> TerminalAsync(TerminalRequest request)
         {
-            var portfolioInfoResult = (await traderFinamApiClient.GetPortfolioInfoAsync(new())).Result;
-            var outboxTaskListResult = (await traderFinamApiClient.GetOutboxTaskListAsync(new())).Result;
+            string accountName = request.FollowTrendVersion switch
+            {
+                "ShareWeekUltimateSmoother" => "OLEG_176683RN85G",
+                _ => string.Empty
+            };
+
+            var portfolioInfoResult = (await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = accountName })).Result;            
 
             double totalSumLife = Convert.ToDouble(portfolioInfoResult.TotalSum);
 
@@ -165,7 +170,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
             if (monitorResponse.CurrentPositions.Select(x => x.Ticker).Contains(MON))
                 monitorResponse.CurrentPositions.Find(x => x.Ticker == MON)!.Ticker = FMMM;
 
-            return ToTerminalResponse(monitorResponse, portfolioInfoResult, outboxTaskListResult);
+            return ToTerminalResponse(monitorResponse, portfolioInfoResult);
         }
     }
 }

@@ -22,11 +22,14 @@ public static class ApplicationMapper
     public static List<string> ToDescription(
         string strategyName,
         int period,
-        double leverage) =>
+        double leverage,
+        List<string> tickers,
+        double moneySum) =>
         [
             $"{strategyName}",
             $"Период: {period} недель",
-            $"Плечо: {leverage}"
+            $"Плечо: {leverage}",
+            $"Размер юнита: {moneySum / tickers.Count(x => x != KnownTickers.MON):N2} руб."
         ];
 
     public static List<PositionWeightData> ToPositionWeightData(Dictionary<string, List<PositionData>> positionWeightData) =>

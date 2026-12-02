@@ -9,8 +9,7 @@ public static class TerminalMapper
 {
     public static TerminalResponse ToTerminalResponse(
         MonitorResponse monitorResponse, 
-        PortfolioInfoResult portfolioInfoResult, 
-        OutboxTaskListResult outboxTaskListResult)
+        PortfolioInfoResult portfolioInfoResult)
     {
         var response = new TerminalResponse
         {
