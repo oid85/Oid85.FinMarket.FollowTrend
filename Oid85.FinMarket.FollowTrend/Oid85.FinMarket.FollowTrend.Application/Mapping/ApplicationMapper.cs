@@ -211,7 +211,7 @@ public static class ApplicationMapper
 
             var ultimateSmootherSeries = new DiagramSeries
             {
-                Name = $"{ticker} UltimateSmoother",
+                Name = $"{ticker}",
                 Color = KnownColors.DarkGreen,
                 ColorFill = KnownColors.DarkGreen,
                 Data = [.. ultimateSmootherValues.Select(x => new DateValue<double?> { Date = x.Date, Value = x.Value.RoundTo(4) })]
