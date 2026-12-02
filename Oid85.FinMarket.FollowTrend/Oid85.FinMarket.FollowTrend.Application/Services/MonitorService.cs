@@ -125,7 +125,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
                 Tickers = tickers,
                 Description = ToDescription(request.FollowTrendVersion, portfolioSettings.StrategyParams["Period"], portfolioSettings.Leverage, tickers, portfolioSettings.MoneySum),
                 EquitySeries = ToEquitySeries(totalSumValues, moneyValues, drawdownValues),
-                PriceSeries = ToPriceSeries(tickers, candleData, ultimateSmootherData),
+                PriceSeries = ToPriceSeries(tickers, positionListData, candleData, ultimateSmootherData),
                 PositionWeightData = ToPositionWeightData(positionListData),
                 CurrentPositions = ToCurrentPositions(positionListData, portfolioSettings.MoneySum, portfolioSettings.Leverage),
                 Messages = processor.Messages,

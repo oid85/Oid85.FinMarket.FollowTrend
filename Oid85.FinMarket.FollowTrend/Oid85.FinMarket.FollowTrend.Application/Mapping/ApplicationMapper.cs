@@ -180,13 +180,17 @@ public static class ApplicationMapper
 
     public static List<List<DiagramSeries>> ToPriceSeries(
         List<string> portfolioTickers,
+        Dictionary<string, List<PositionData>> positionWeightData,
         Dictionary<string, List<Candle>> candleData,
         Dictionary<string, List<DateValue<double>>> ultimateSmootherData)
     {
+        var currentPositionTickers = positionWeightData.Where(x => x.Value[^1].Weight > 0).ToDictionary().Keys.ToList();
+
         var result = new List<List<DiagramSeries>>();        
 
         List<string> tickers = [
-                .. portfolioTickers.Where(x => x != KnownTickers.MON).OrderBy(x => x)
+                .. portfolioTickers.Where(x => x != KnownTickers.MON).Where(x => currentPositionTickers.Contains(x)).OrderBy(x => x),
+                .. portfolioTickers.Where(x => x != KnownTickers.MON).Where(x => !currentPositionTickers.Contains(x)).OrderBy(x => x)
             ];
 
         var from = DateOnly.FromDateTime(DateTime.Today).AddMonths(-6);
