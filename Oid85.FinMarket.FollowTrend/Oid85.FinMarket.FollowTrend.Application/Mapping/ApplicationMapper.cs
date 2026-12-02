@@ -32,8 +32,8 @@ public static class ApplicationMapper
             $"Размер юнита: {moneySum / tickers.Count(x => x != KnownTickers.MON):N2} руб."
         ];
 
-    public static List<PositionWeightData> ToPositionWeightData(Dictionary<string, List<PositionData>> positionWeightData) =>
-        [.. positionWeightData            
+    public static List<PositionWeightData> ToPositionWeightData(Dictionary<string, List<PositionData>> positionListData) =>
+        [.. positionListData            
             .Select(x =>
             new PositionWeightData
             {
@@ -55,9 +55,9 @@ public static class ApplicationMapper
                     })]
             })];
 
-    public static List<CurrentPosition> ToCurrentPositions(Dictionary<string, List<PositionData>> positionWeightData, double totalSum, double leverage)
+    public static List<CurrentPosition> ToCurrentPositions(Dictionary<string, List<PositionData>> positionListData, double totalSum, double leverage)
     {
-        var positionWeightDataLast = positionWeightData.ToDictionary(k => k.Key, v => v.Value[^1]);
+        var positionWeightDataLast = positionListData.ToDictionary(k => k.Key, v => v.Value[^1]);
 
         List<CurrentPosition> positions = [];
 
@@ -180,11 +180,11 @@ public static class ApplicationMapper
 
     public static List<List<DiagramSeries>> ToPriceSeries(
         List<string> portfolioTickers,
-        Dictionary<string, List<PositionData>> positionWeightData,
+        Dictionary<string, List<PositionData>> positionListData,
         Dictionary<string, List<Candle>> candleData,
         Dictionary<string, List<DateValue<double>>> ultimateSmootherData)
     {
-        var currentPositionTickers = positionWeightData.Where(x => x.Value[^1].Weight > 0).ToDictionary().Keys.ToList();
+        var currentPositionTickers = positionListData.Where(x => x.Value[^1].Weight > 0).ToDictionary().Keys.ToList();
 
         var result = new List<List<DiagramSeries>>();        
 
