@@ -24,13 +24,19 @@ public static class ApplicationMapper
         int period,
         double leverage,
         List<string> tickers,
-        double moneySum) =>
-        [
+        double moneySum)
+    {
+        double unitSize = moneySum / tickers.Count(x => x != KnownTickers.MON);
+        double leverageUnitSize = unitSize * leverage;
+
+        return [
             $"{strategyName}",
             $"Период: {period} недель",
             $"Плечо: {leverage}",
-            $"Размер юнита: {moneySum / tickers.Count(x => x != KnownTickers.MON):N2} руб."
+            $"Размер юнита: {unitSize:N2} руб.",
+            $"Размер юнита с учетом плеча: {leverageUnitSize:N2} руб."
         ];
+    }
 
     public static List<PositionWeightData> ToPositionWeightData(Dictionary<string, List<PositionData>> positionListData) =>
         [.. positionListData            
