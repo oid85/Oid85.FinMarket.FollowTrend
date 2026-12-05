@@ -46,7 +46,7 @@ public static class ApplicationMapper
                 Ticker = positionDataListItem.Key,
                 PositionWeightItems = [.. positionDataListItem.Value                    
                     .Where(x => 
-                        x.Date >= DateOnly.FromDateTime(DateTime.Today.AddYears(-3)) && 
+                        x.Date >= DateOnly.FromDateTime(DateTime.Today.AddYears(-1)) && 
                         x.Date <= DateOnly.FromDateTime(DateTime.Today))
                     .Select(positionData =>
                     new PositionWeightItem
