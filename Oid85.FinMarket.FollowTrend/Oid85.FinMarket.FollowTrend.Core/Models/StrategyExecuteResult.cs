@@ -175,5 +175,5 @@ public class StrategyExecuteResult
     /// <summary>
     /// Сигналы
     /// </summary>
-    public List<DateValue<(string PositionType, double Price)>> Signals { get; set; } = [];
+    public List<SignalData> Signals { get; set; } = [];
 }

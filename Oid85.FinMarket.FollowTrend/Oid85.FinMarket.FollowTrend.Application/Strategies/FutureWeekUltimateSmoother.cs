@@ -28,6 +28,9 @@ namespace Oid85.FinMarket.FollowTrend.Application.Strategies
 
             for (int i = StabilizationPeriod; i < Candles.Count - 1; i++)
             {
+                // Расчет изменения Ultimate Smoother в процентах
+                var delta = (us[i] - us[i - 1]) / us[i - 1] * 100.0;
+
                 // Расчет сигналов входа
                 SignalLong = us[i] > us[i - 1];
 
@@ -53,7 +56,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Strategies
                 }
 
                 Draw(i);
-                SaveSignal(i);
+                SaveSignal(i, delta);
             }
         }
     }

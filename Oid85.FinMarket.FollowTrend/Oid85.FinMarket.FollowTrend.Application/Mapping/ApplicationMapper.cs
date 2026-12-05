@@ -38,28 +38,68 @@ public static class ApplicationMapper
         ];
     }
 
-    public static List<PositionWeightData> ToPositionWeightData(Dictionary<string, List<PositionData>> positionListData) =>
-        [.. positionListData            
-            .Select(x =>
+    public static List<PositionWeightData> ToPositionWeightData(Dictionary<string, List<PositionData>> positionDataList) =>
+        [.. positionDataList            
+            .Select(positionDataListItem =>
             new PositionWeightData
             {
-                Ticker = x.Key,
-                PositionWeightItems = [.. x.Value                    
-                    .Where(x => x.Date >= DateOnly.FromDateTime(DateTime.Today.AddYears(-3)) && x.Date <= DateOnly.FromDateTime(DateTime.Today))
-                    .Select(xx =>
+                Ticker = positionDataListItem.Key,
+                PositionWeightItems = [.. positionDataListItem.Value                    
+                    .Where(x => 
+                        x.Date >= DateOnly.FromDateTime(DateTime.Today.AddYears(-3)) && 
+                        x.Date <= DateOnly.FromDateTime(DateTime.Today))
+                    .Select(positionData =>
                     new PositionWeightItem
                     {
-                        Date = xx.Date.ToLongDateString(),
-                        Weight = Convert.ToInt32(xx.Weight),
-                        ColorFill = xx.Weight switch
-                        {
-                            > 0.0 => KnownColors.Green,
-                            < 0.0 => KnownColors.Red,
-                            0.0 => KnownColors.White,
-                            _ => KnownColors.White
-                        }
+                        Date = positionData.Date.ToLongDateString(),
+                        Weight = Convert.ToInt32(positionData.Weight),
+                        Delta = positionData.Delta.RoundTo(2),
+                        ColorFill = positionDataListItem.Key == "MON" ? KnownColors.GreenScale4 : ToColorFill(positionData.Delta)
                     })]
             })];
+
+    public static string ToColorFill(double delta)
+    {
+        double d = 0.75;
+
+        double Limit1 = 0.0;
+        double Limit2 = d;
+        double Limit3 = d * 2.0;
+        double Limit4 = d * 3.0;
+        double Limit5 = d * 4.0;
+
+        if (delta > 0.0)
+        {
+            if (delta > Limit5) return KnownColors.GreenScale5;
+            if (delta > Limit4) return KnownColors.GreenScale4;
+            if (delta > Limit3) return KnownColors.GreenScale3;
+            if (delta > Limit2) return KnownColors.GreenScale2;
+            if (delta > Limit1) return KnownColors.GreenScale1;
+        }
+
+        if (delta < 0.0)
+        {
+            if (Math.Abs(delta) > Limit5) return KnownColors.RedScale5;
+            if (Math.Abs(delta) > Limit4) return KnownColors.RedScale4;
+            if (Math.Abs(delta) > Limit3) return KnownColors.RedScale3;
+            if (Math.Abs(delta) > Limit2) return KnownColors.RedScale2;
+            if (Math.Abs(delta) > Limit1) return KnownColors.RedScale1;
+        }
+
+        return KnownColors.White;
+    }
+
+    public static PositionData ToPositionData(DateOnly date, SignalData? signalData, Instrument instrument) => 
+        new ()
+        {
+            Date = date,
+            Ticker = instrument.Ticker,
+            Lot = signalData is null ? 0 : instrument.Lot ?? 1,
+            Weight = signalData is null ? 0.0 : string.IsNullOrEmpty(signalData.PositionType) ? 0.0 : 1.0,
+            Price = signalData is null ? 0.0 : signalData.Price,
+            Delta = signalData is null ? 0.0 : signalData.Delta,
+            PositionType = signalData is null ? string.Empty : signalData.PositionType
+        };
 
     public static List<CurrentPosition> ToCurrentPositions(Dictionary<string, List<PositionData>> positionListData, double totalSum, double leverage)
     {

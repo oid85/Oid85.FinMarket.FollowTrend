@@ -10,6 +10,7 @@ namespace Oid85.FinMarket.FollowTrend.Core.Models
         public int Lot { get; set; } = 1;
         public double Weight { get; set; } = 0.0;
         public double Price { get; set; } = 0.0;
+        public double Delta { get; set; } = 0.0;
         public string PositionType { get; set; } = string.Empty;
     }
 }

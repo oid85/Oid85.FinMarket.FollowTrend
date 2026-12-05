@@ -36,5 +36,6 @@ namespace Oid85.FinMarket.FollowTrend.Core.Responses
         public string Date { get; set; } = string.Empty;
         public string ColorFill { get; set; } = KnownColors.White;
         public int? Weight { get; set; } = null;
+        public double Delta { get; set; } = 0.0;
     }
 }

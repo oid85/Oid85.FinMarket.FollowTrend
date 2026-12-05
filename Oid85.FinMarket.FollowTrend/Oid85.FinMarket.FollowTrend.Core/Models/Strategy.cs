@@ -58,7 +58,7 @@ public class Strategy
 
     public Dictionary<DateOnly, Position> Positions { get; set; } = [];
 
-    public List<DateValue<(string PositionType, double Price)>> Signals { get; set; } = [];
+    public List<SignalData> Signals { get; set; } = [];
 
     public int GetPositionSize(double orderPrice)
     {
@@ -128,30 +128,36 @@ public class Strategy
     /// <summary>
     /// Сохранить сигнал
     /// </summary>    
-    public void SaveSignal(int candleIndex)
+    public void SaveSignal(int candleIndex, double delta)
     {
         if (LastActivePosition is not null && LastActivePosition.IsLong) 
             Signals.Add(
                 new()
                 { 
                     Date = Candles[candleIndex].Date, 
-                    Value = (KnownPositionTypes.Long, Candles[candleIndex].Close)
+                    PositionType = KnownPositionTypes.Long, 
+                    Price = Candles[candleIndex].Close,
+                    Delta = delta
                 });
         
         else if (LastActivePosition is not null && LastActivePosition.IsLong) 
             Signals.Add(
                 new()
                 { 
-                    Date = Candles[candleIndex].Date, 
-                    Value = (KnownPositionTypes.Short, Candles[candleIndex].Close) 
+                    Date = Candles[candleIndex].Date,
+                    PositionType = KnownPositionTypes.Short,
+                    Price = Candles[candleIndex].Close,
+                    Delta = delta
                 });
         
         else 
             Signals.Add(
                 new()
                 { 
-                    Date = Candles[candleIndex].Date, 
-                    Value = (string.Empty, Candles[candleIndex].Close) 
+                    Date = Candles[candleIndex].Date,
+                    PositionType = string.Empty,
+                    Price = Candles[candleIndex].Close,
+                    Delta = delta
                 });
     }
 

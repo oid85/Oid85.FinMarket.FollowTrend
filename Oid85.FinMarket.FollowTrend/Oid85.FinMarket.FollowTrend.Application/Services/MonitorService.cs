@@ -24,6 +24,8 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
     {
         public async Task<MonitorResponse> MonitorVersionAsync(MonitorRequest request)
         {
+            // request.FollowTrendVersion = "ShareWeekUltimateSmoother";
+
             var portfolioSettings = await portfolioSettingRepository.GetAsync(request.FollowTrendVersion);
             
             var tickers = portfolioSettings!.Tickers;
@@ -51,30 +53,14 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
             
             tickers.Add(MON);
             
-            var positionListData = tickers.ToDictionary(k => k, v => new List<PositionData>());
+            var positionDataList = tickers.ToDictionary(k => k, v => new List<PositionData>());
 
             foreach (var ticker in tickers.Where(x => x != MON))
-            {
                 foreach (var (date, _) in weeks)
-                {                    
-                    var signal = strategyExecuteResultData[ticker].Signals.FindLast(x => x.Date <= date);
-
-                    positionListData[ticker].Add(
-                        new PositionData
-                        {
-                            Ticker = ticker,
-                            Date = date,
-                            Lot = signal is null ? 0 : instrumentData[ticker].Lot ?? 1,
-                            Weight = signal is null ? 0.0 : string.IsNullOrEmpty(signal.Value.PositionType) ? 0.0 : 1.0,
-                            Price = signal is null ? 0.0 : string.IsNullOrEmpty(signal.Value.PositionType) ? 0.0 : signal.Value.Price,
-                            PositionType = signal is null ? string.Empty : signal.Value.PositionType
-                        });
-                }
-            }
+                    positionDataList[ticker].Add(ToPositionData(date, strategyExecuteResultData[ticker].Signals.FindLast(x => x.Date <= date), instrumentData[ticker]));
 
             foreach (var (date, _) in weeks)
-            {
-                positionListData[MON].Add(
+                positionDataList[MON].Add(
                     new PositionData
                     {
                         Ticker = MON,
@@ -84,7 +70,6 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
                         Price = candleData[MON].FindLast(x => x.Date <= date)?.Close ?? 0.0,
                         PositionType = KnownPositionTypes.Long
                     });
-            }
 
             var processor = new PositionProcessor
             {
@@ -102,7 +87,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
 
             foreach (var (date, _) in weeks)
             {
-                var positionData = positionListData.ToDictionary(k => k.Key, v => v.Value.FindLast(x => x.Date <= date)!);
+                var positionData = positionDataList.ToDictionary(k => k.Key, v => v.Value.FindLast(x => x.Date <= date)!);
                 positionData[MON].Weight = positionData.Count - positionData.Values.Where(x => x.Weight > 0.0).Sum(x => x.Weight) - 1;
 
                 processor.SyncPositions(positionData);
@@ -125,9 +110,9 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
                 Tickers = tickers,
                 Description = ToDescription(request.FollowTrendVersion, portfolioSettings.StrategyParams["Period"], portfolioSettings.Leverage, tickers, portfolioSettings.MoneySum),
                 EquitySeries = ToEquitySeries(totalSumValues, moneyValues, drawdownValues),
-                PriceSeries = ToPriceSeries(tickers, positionListData, candleData, ultimateSmootherData),
-                PositionWeightData = ToPositionWeightData(positionListData),
-                CurrentPositions = ToCurrentPositions(positionListData, portfolioSettings.MoneySum, portfolioSettings.Leverage),
+                PriceSeries = ToPriceSeries(tickers, positionDataList, candleData, ultimateSmootherData),
+                PositionWeightData = ToPositionWeightData(positionDataList),
+                CurrentPositions = ToCurrentPositions(positionDataList, portfolioSettings.MoneySum, portfolioSettings.Leverage),
                 Messages = processor.Messages,
                 TotalSumLife = portfolioSettings.MoneySum,
                 Yield = GetYearPercentageYield(totalSumValues, [2024, 2025, 2026]),
