@@ -62,29 +62,11 @@ public static class ApplicationMapper
     {
         double d = 0.75;
 
-        double Limit1 = 0.0;
-        double Limit2 = d;
-        double Limit3 = d * 2.0;
-        double Limit4 = d * 3.0;
-        double Limit5 = d * 4.0;
-
-        if (delta > 0.0)
-        {
-            if (delta > Limit5) return KnownColors.GreenScale5;
-            if (delta > Limit4) return KnownColors.GreenScale4;
-            if (delta > Limit3) return KnownColors.GreenScale3;
-            if (delta > Limit2) return KnownColors.GreenScale2;
-            if (delta > Limit1) return KnownColors.GreenScale1;
-        }
-
-        if (delta < 0.0)
-        {
-            if (Math.Abs(delta) > Limit5) return KnownColors.RedScale5;
-            if (Math.Abs(delta) > Limit4) return KnownColors.RedScale4;
-            if (Math.Abs(delta) > Limit3) return KnownColors.RedScale3;
-            if (Math.Abs(delta) > Limit2) return KnownColors.RedScale2;
-            if (Math.Abs(delta) > Limit1) return KnownColors.RedScale1;
-        }
+        if (Math.Abs(delta) > d * 4.0) return delta > 0.0 ? KnownColors.GreenScale5 : KnownColors.RedScale5;
+        if (Math.Abs(delta) > d * 3.0) return delta > 0.0 ? KnownColors.GreenScale4 : KnownColors.RedScale4;
+        if (Math.Abs(delta) > d * 2.0) return delta > 0.0 ? KnownColors.GreenScale3 : KnownColors.RedScale3;
+        if (Math.Abs(delta) > d * 1.0) return delta > 0.0 ? KnownColors.GreenScale2 : KnownColors.RedScale2;
+        if (Math.Abs(delta) > d * 0.0) return delta > 0.0 ? KnownColors.GreenScale1 : KnownColors.RedScale1;
 
         return KnownColors.White;
     }
