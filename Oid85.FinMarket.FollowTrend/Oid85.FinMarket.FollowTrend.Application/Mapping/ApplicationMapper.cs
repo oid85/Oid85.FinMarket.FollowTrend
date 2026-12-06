@@ -85,20 +85,20 @@ public static class ApplicationMapper
 
     public static List<CurrentPosition> ToCurrentPositions(Dictionary<string, List<PositionData>> positionListData, double totalSum, double leverage)
     {
-        var positionWeightDataLast = positionListData.ToDictionary(k => k.Key, v => v.Value[^1]);
+        var positionDataLast = positionListData.ToDictionary(k => k.Key, v => v.Value[^1]);
 
         List<CurrentPosition> positions = [];
 
         int number = 0;
 
-        foreach (var (ticker, _) in positionWeightDataLast.Where(x => x.Value.Weight > 0))
+        foreach (var (ticker, _) in positionDataLast.Where(x => x.Value.Weight > 0))
         {
             number++;
 
-            var price = positionWeightDataLast[ticker].Price;
-            var weight = positionWeightDataLast[ticker].Weight;
-            var lot = positionWeightDataLast[ticker].Lot;
-            var cost = totalSum * positionWeightDataLast[ticker].Weight / (positionWeightDataLast.Count - 1);
+            var price = positionDataLast[ticker].Price;
+            var weight = positionDataLast[ticker].Weight;
+            var lot = positionDataLast[ticker].Lot;
+            var cost = totalSum * positionDataLast[ticker].Weight / (positionDataLast.Count - 1);
             var size = Convert.ToInt32(Math.Truncate(cost / price / lot) * lot);
 
             if (ticker != KnownTickers.MON)
@@ -212,14 +212,11 @@ public static class ApplicationMapper
         Dictionary<string, List<Candle>> candleData,
         Dictionary<string, List<DateValue<double>>> ultimateSmootherData)
     {
-        var currentPositionTickers = positionListData.Where(x => x.Value[^1].Weight > 0).ToDictionary().Keys.ToList();
+        var positionDataLast = positionListData.ToDictionary(k => k.Key, v => v.Value[^1]);
 
         var result = new List<List<DiagramSeries>>();        
 
-        List<string> tickers = [
-                .. portfolioTickers.Where(x => x != KnownTickers.MON).Where(x => currentPositionTickers.Contains(x)).OrderBy(x => x),
-                .. portfolioTickers.Where(x => x != KnownTickers.MON).Where(x => !currentPositionTickers.Contains(x)).OrderBy(x => x)
-            ];
+        List<string> tickers = [.. portfolioTickers.Where(x => x != KnownTickers.MON)];
 
         var from = DateOnly.FromDateTime(DateTime.Today).AddMonths(-6);
         var to = DateOnly.FromDateTime(DateTime.Today);
@@ -229,26 +226,30 @@ public static class ApplicationMapper
             var candles = candleData[ticker].Where(x => x.Date >= from && x.Date <= to).ToList();
             var ultimateSmootherValues = ultimateSmootherData[ticker].Where(x => x.Date >= from && x.Date <= to).ToList();
 
+            var delta = positionDataLast[ticker].Delta;
+
             var priceSeries = new DiagramSeries
             {
-                Name = $"{ticker} Price",
-                Color = KnownColors.Blue,
-                ColorFill = KnownColors.LightBlue,
+                Name = $"{ticker}, Delta {delta.RoundTo(2)} %",
+                Color = delta > 0.0 ? KnownColors.Green : KnownColors.Red,
+                ColorFill = delta > 0.0 ? KnownColors.LightGreen : KnownColors.LightRed,
+                Delta = delta,
                 Data = [.. candles.Select(x => new DateValue<double?> { Date = x.Date, Value = x.Close.RoundTo(4) })]
             };
 
             var ultimateSmootherSeries = new DiagramSeries
             {
                 Name = $"{ticker}",
-                Color = KnownColors.DarkGreen,
-                ColorFill = KnownColors.DarkGreen,
+                Color = delta > 0.0 ? KnownColors.Green : KnownColors.Red,
+                ColorFill = delta > 0.0 ? KnownColors.LightGreen : KnownColors.LightRed,
+                Delta = delta,
                 Data = [.. ultimateSmootherValues.Select(x => new DateValue<double?> { Date = x.Date, Value = x.Value.RoundTo(4) })]
             };
 
             result.Add([priceSeries, ultimateSmootherSeries]);
         }
 
-        return result;
+        return [.. result.OrderByDescending(x => x[0].Delta)];
     }
 
     public static StrategyExecuteResult ToStrategyExecuteResult(Strategy strategy)
