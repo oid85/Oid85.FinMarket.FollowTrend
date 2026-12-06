@@ -230,16 +230,15 @@ public static class ApplicationMapper
 
             var priceSeries = new DiagramSeries
             {
-                Name = $"{ticker}, Delta {delta.RoundTo(2)} %",
+                Name = $"{ticker}",
                 Color = delta > 0.0 ? KnownColors.Green : KnownColors.Red,
-                ColorFill = delta > 0.0 ? KnownColors.LightGreen : KnownColors.LightRed,
-                Delta = delta,
+                ColorFill = delta > 0.0 ? KnownColors.LightGreen : KnownColors.LightRed,                
                 Data = [.. candles.Select(x => new DateValue<double?> { Date = x.Date, Value = x.Close.RoundTo(4) })]
             };
 
             var ultimateSmootherSeries = new DiagramSeries
             {
-                Name = $"{ticker}",
+                Name = $"{ticker}, Delta {delta.RoundTo(2)} %",
                 Color = delta > 0.0 ? KnownColors.Green : KnownColors.Red,
                 ColorFill = delta > 0.0 ? KnownColors.LightGreen : KnownColors.LightRed,
                 Delta = delta,
@@ -249,7 +248,7 @@ public static class ApplicationMapper
             result.Add([priceSeries, ultimateSmootherSeries]);
         }
 
-        return [.. result.OrderByDescending(x => x[0].Delta)];
+        return [.. result.OrderByDescending(x => x[1].Delta)];
     }
 
     public static StrategyExecuteResult ToStrategyExecuteResult(Strategy strategy)
