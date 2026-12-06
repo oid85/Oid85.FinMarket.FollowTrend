@@ -19,6 +19,7 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
         IDataService dataService,        
         IPortfolioSettingRepository portfolioSettingRepository,
         ITraderFinamApiClient traderFinamApiClient,
+        ITraderTinkoffOidApiClient traderTinkoffOidApiClient,
         IServiceProvider serviceProvider)
         : IMonitorService
     {
@@ -136,13 +137,12 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
 
         public async Task<TerminalResponse> TerminalAsync(TerminalRequest request)
         {
-            string accountName = request.FollowTrendVersion switch
+            var portfolioInfoResult = request.FollowTrendVersion switch
             {
-                "ShareWeekUltimateSmoother" => "OLEG_176683RN85G",
-                _ => string.Empty
-            };
-
-            var portfolioInfoResult = (await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = accountName })).Result;            
+                "ShareWeekUltimateSmoother" => (await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = "OLEG_176683RN85G" })).Result,
+                "EtfWeekUltimateSmoother" => (await traderTinkoffOidApiClient.GetPortfolioInfoAsync(new() { AccountName = "ETF FollowTrend" })).Result,
+                _ => new ()
+            };           
 
             double totalSumLife = Convert.ToDouble(portfolioInfoResult.TotalSum);
 

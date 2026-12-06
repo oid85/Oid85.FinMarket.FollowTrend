@@ -71,6 +71,19 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITraderFinamApiClient, TraderFinamApiClient>();
     }
 
+    public static void ConfigureTraderTinkoffOidApiClient(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services.AddHttpClient(KnownHttpClients.FinMarketTraderTinkoffOidServiceApiClient, client =>
+        {
+            string baseUrl = configuration.GetValue<string>(KnownSettingsKeys.FinMarketTraderTinkoffOidServiceApiClientBaseAddress)!;
+            client.BaseAddress = new Uri(baseUrl);
+        });
+
+        services.AddTransient<ITraderTinkoffOidApiClient, TraderTinkoffOidApiClient>();
+    }
+
     public static async Task ApplyMigrations(this IHost host)
     {
         var scopeFactory = host.Services.GetRequiredService<IServiceScopeFactory>();

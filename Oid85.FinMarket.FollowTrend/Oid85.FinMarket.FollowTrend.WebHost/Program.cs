@@ -34,6 +34,7 @@ namespace Oid85.FinMarket.FollowTrend.WebHost
             builder.Services.ConfigureStorageApiClient(builder.Configuration);
             builder.Services.ConfigureAnalyticsApiClient(builder.Configuration);
             builder.Services.ConfigureTraderFinamApiClient(builder.Configuration);
+            builder.Services.ConfigureTraderTinkoffOidApiClient(builder.Configuration);
 
             builder.Services.AddWindowsService(options =>
             {
