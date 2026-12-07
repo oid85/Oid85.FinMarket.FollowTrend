@@ -226,7 +226,7 @@ public static class ApplicationMapper
             var candles = candleData[ticker].Where(x => x.Date >= from && x.Date <= to).ToList();
             var ultimateSmootherValues = ultimateSmootherData[ticker].Where(x => x.Date >= from && x.Date <= to).ToList();
 
-            var delta = positionDataLast[ticker].Delta;
+            var delta = (ultimateSmootherValues[^1].Value - ultimateSmootherValues[^2].Value) / ultimateSmootherValues[^1].Value * 100.0;
 
             var priceSeries = new DiagramSeries
             {
