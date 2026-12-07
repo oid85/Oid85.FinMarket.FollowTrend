@@ -1,4 +1,6 @@
-﻿using Oid85.FinMarket.FollowTrend.Common.KnownConstants;
+﻿using Oid85.FinMarket.FollowTrend.Application.Interfaces.ApiClients;
+using Oid85.FinMarket.FollowTrend.Application.Strategies;
+using Oid85.FinMarket.FollowTrend.Common.KnownConstants;
 using Oid85.FinMarket.FollowTrend.Core.Models;
 using Oid85.FinMarket.FollowTrend.Core.Responses;
 using Oid85.FinMarket.FollowTrend.Core.Responses.ApiClient;
@@ -9,7 +11,8 @@ public static class TerminalMapper
 {
     public static TerminalResponse ToTerminalResponse(
         MonitorResponse monitorResponse, 
-        PortfolioInfoResult portfolioInfoResult)
+        PortfolioInfoResult portfolioInfoResult,
+        string strategyName)
     {
         var response = new TerminalResponse
         {
@@ -24,10 +27,17 @@ public static class TerminalMapper
         List<string> tickers = [.. targetTickers, .. lifeTickers];
         List<string> distinctTickers = [.. tickers.Distinct()];
 
+        string monTicker = strategyName switch
+        {
+            nameof(ShareWeekUltimateSmoother) => KnownTickers.FMMM,
+            nameof(EtfWeekUltimateSmoother) => KnownTickers.TMON,
+            _ => KnownTickers.MON
+        };
+
         List<string> terminalTickers = [
-            ..distinctTickers.Where(x => targetTickers.Contains(x) && x != KnownTickers.FMMM),
-            ..distinctTickers.Where(x => targetTickers.Contains(x) && x == KnownTickers.FMMM),
-            ..distinctTickers.Where(x => lifeTickers.Contains(x) && !targetTickers.Contains(x))
+                ..distinctTickers.Where(x => targetTickers.Contains(x) && x != monTicker),
+                ..distinctTickers.Where(x => targetTickers.Contains(x) && x == monTicker),
+                ..distinctTickers.Where(x => lifeTickers.Contains(x) && !targetTickers.Contains(x))
             ];
 
         var rows = new List<TerminalRow>();

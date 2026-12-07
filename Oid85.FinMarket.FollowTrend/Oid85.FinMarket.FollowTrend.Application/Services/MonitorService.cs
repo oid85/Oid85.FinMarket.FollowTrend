@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Oid85.FinMarket.FollowTrend.Application.Interfaces.ApiClients;
 using Oid85.FinMarket.FollowTrend.Application.Interfaces.Repositories;
 using Oid85.FinMarket.FollowTrend.Application.Interfaces.Services;
+using Oid85.FinMarket.FollowTrend.Application.Strategies;
 using Oid85.FinMarket.FollowTrend.Common.Extensions;
 using Oid85.FinMarket.FollowTrend.Common.KnownConstants;
 using Oid85.FinMarket.FollowTrend.Common.Utils;
@@ -139,8 +140,8 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
         {
             var portfolioInfoResult = request.FollowTrendVersion switch
             {
-                "ShareWeekUltimateSmoother" => (await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = "OLEG_176683RN85G" })).Result,
-                "EtfWeekUltimateSmoother" => (await traderTinkoffOidApiClient.GetPortfolioInfoAsync(new() { AccountName = "ETF FollowTrend" })).Result,
+                nameof(ShareWeekUltimateSmoother) => (await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = "OLEG_176683RN85G" })).Result,
+                nameof(EtfWeekUltimateSmoother) => (await traderTinkoffOidApiClient.GetPortfolioInfoAsync(new() { AccountName = "ETF FollowTrend" })).Result,
                 _ => new ()
             };           
 
@@ -151,9 +152,12 @@ namespace Oid85.FinMarket.FollowTrend.Application.Services
             var monitorResponse = await MonitorVersionAsync(new MonitorRequest { FollowTrendVersion = request.FollowTrendVersion });
 
             if (monitorResponse.CurrentPositions.Select(x => x.Ticker).Contains(MON))
-                monitorResponse.CurrentPositions.Find(x => x.Ticker == MON)!.Ticker = FMMM;
+            {
+                if (request.FollowTrendVersion == nameof(ShareWeekUltimateSmoother)) monitorResponse.CurrentPositions.Find(x => x.Ticker == MON)!.Ticker = FMMM;
+                if (request.FollowTrendVersion == nameof(EtfWeekUltimateSmoother)) monitorResponse.CurrentPositions.Find(x => x.Ticker == MON)!.Ticker = TMON;
+            }    
 
-            return ToTerminalResponse(monitorResponse, portfolioInfoResult);
+            return ToTerminalResponse(monitorResponse, portfolioInfoResult, request.FollowTrendVersion);
         }
     }
 }
